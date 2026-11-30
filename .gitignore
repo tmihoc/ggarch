@@ -9,9 +9,7 @@ build/
 .env
 _build/
 *.svg
-!examples/*.svg
-assets/*.svg
-!assets/ggarch-demo.gif
-HANDOFF.md
-SESSIONS.md
-TODOS.md
+!tool/examples/*.svg
+tool/assets/*.svg
+!tool/assets/ggarch-demo.gif
+meta-private/
