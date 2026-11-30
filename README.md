@@ -1,20 +1,20 @@
 # ggarch
 
-**Architecture diagrams as code -- branding, expressive power, and maintainability
-together. Inspired by the Grammar of Graphics (ggplot2), Mermaid's sequence
-diagrams, and Structurizr's model-driven approach.**
+**Architecture diagrams as code.** Existing tools make you choose between
+branding, expressive power, and maintainability -- you can have one or two,
+but rarely all three. ggarch aims to support all three, inspired by the
+Grammar of Graphics (ggplot2), Mermaid's sequence diagrams, and
+Structurizr's model-driven approach.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Version: 0.23.0](https://img.shields.io/badge/version-0.23.0-orange.svg)](tool/SPEC.md)
 
+See [the comparison guide](meta-public/guides/comparison.md) for a detailed
+comparison with Mermaid, D2, Graphviz, PlantUML, Structurizr, and Ilograph.
+
 - [Users](meta-public/guides/users.md): install ggarch and write diagrams.
 - [Contributors](meta-public/guides/contributors.md): build, check, and
   change ggarch.
-
-Existing architecture diagram tools make you choose between branding, expressive
-power, and maintainability. You can have one or two, but rarely all three.
-ggarch aims to support all three. See [the comparison guide](meta-public/guides/comparison.md)
-for a detailed comparison with Mermaid, D2, Graphviz, PlantUML, Structurizr, and Ilograph.
 
 <div align="center">
   <picture>
