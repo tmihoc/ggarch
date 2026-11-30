@@ -8,8 +8,16 @@ and validator must keep.
 
 - The package lives under [`tool/`](../../tool/README.md); install it with
   `pip install -e ".[dev]"` from that directory.
-- Run the test suite from `tool/`: `pytest`. The Sphinx directive's browser
-  regression needs Playwright; see `tool/README.md`'s install note.
+- Run the test suite from `tool/`: `pytest`.
+- The Sphinx directive's browser regression needs Playwright and Chromium
+  in the test environment:
+
+  ```bash
+  cd tool
+  pip install -e ".[dev]" playwright
+  python -m playwright install chromium --only-shell
+  python -m pytest tests/test_sphinx_directive.py
+  ```
 - Record a durable design decision as a new file in
   [`meta-public/adrs/`](../adrs/README.md), following the existing numbering.
 - File a concrete, shared action in [`meta-public/todos.md`](../todos.md).
