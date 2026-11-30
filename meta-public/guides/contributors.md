@@ -18,14 +18,11 @@ and validator must keep.
 
 ## Checking changes
 
-CI runs the test suite on every push and pull request (see
-`.github/workflows/ci.yml`). Run it locally before pushing:
+CI runs lint and the test suite on every push and pull request (see
+`.github/workflows/ci.yml`). Run the same checks locally before pushing:
 
 ```bash
 cd tool
+ruff check .
 pytest
 ```
-
-Lint (`ruff check .`) isn't part of the CI gate yet -- the codebase
-currently has ~215 pre-existing findings with no `[tool.ruff]` config; see
-[`meta-public/todos.md`](../todos.md).

@@ -6,10 +6,10 @@ import pytest
 
 from ggarch import parse, validate
 from ggarch.sequence_renderer import (
+    _count_rows,
+    _ordered_participants,
     render_sequence,
     render_sequence_both,
-    _ordered_participants,
-    _count_rows,
 )
 
 
@@ -392,7 +392,6 @@ class TestParBlock:
         assert "#66AA66" in svg  # par_stroke light mode
 
     def test_par_row_count(self):
-        from ggarch.model import Block
         f = __import__("ggarch").parse(PAR_SRC)
         __import__("ggarch").validate(f)
         b = f.models[0].find_behaviour("parallel")

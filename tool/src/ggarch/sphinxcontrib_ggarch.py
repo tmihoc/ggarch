@@ -51,8 +51,7 @@ import hashlib
 import os
 import posixpath
 import urllib.parse
-from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from docutils import nodes
 from docutils.parsers.rst import directives
@@ -61,17 +60,17 @@ from sphinx.util import logging
 from sphinx.util.docutils import SphinxDirective
 from sphinx.util.osutil import ensuredir
 
+from ggarch import __version__
 from ggarch.errors import GgarchError
 from ggarch.model import AnnotationLegend
 from ggarch.parser import parse
-from ggarch.renderer import render, _legend_items
+from ggarch.presets import resolve_edge_style, resolve_style
+from ggarch.renderer import _legend_items, render
 from ggarch.router import route
-from ggarch.solver import solve
-from ggarch.validator import validate
 from ggarch.sequence_renderer import render_sequence
+from ggarch.solver import solve
 from ggarch.state_renderer import render_state
-from ggarch.presets import get_preset, resolve_edge_style, resolve_style
-from ggarch import __version__
+from ggarch.validator import validate
 
 logger = logging.getLogger(__name__)
 
@@ -94,7 +93,7 @@ class GgarchDirective(SphinxDirective):
     has_content = True
     required_arguments = 0
     optional_arguments = 0
-    option_spec = {
+    option_spec: ClassVar[dict[str, object]] = {
         "view":           directives.unchanged,
         "sequence":       directives.unchanged,
         "slides":         directives.unchanged,   # "Name 1 | Name 2 | ..."
@@ -113,7 +112,8 @@ class GgarchDirective(SphinxDirective):
             src_dir = os.path.dirname(self.env.docname)
             abs_path = os.path.join(self.env.srcdir, src_dir, file_opt)
             try:
-                code = open(abs_path, encoding="utf-8").read()
+                with open(abs_path, encoding="utf-8") as fh:
+                    code = fh.read()
             except OSError as exc:
                 return [self.reporter.error(
                     f"ggarch: cannot read {abs_path}: {exc}", line=self.lineno
@@ -150,7 +150,7 @@ class GgarchDirective(SphinxDirective):
                 )
                 node += container
                 node["caption_markup"] = True
-            except Exception:  # fall back to the plain-text caption
+            except Exception:  # noqa: BLE001 — fall back to the plain-text caption on any parse failure
                 logger.warning(f"ggarch: could not parse caption markup: {caption!r}",
                                location=node)
         elif caption:
@@ -178,7 +178,7 @@ def _split_pipe(value: str) -> list[str]:
     return [part.strip() for part in value.split("|")] if value else []
 
 
-def _slide_caption_pairs(node: "ggarch") -> list[tuple[str, str]]:
+def _slide_caption_pairs(node: ggarch) -> list[tuple[str, str]]:
     """(slide name, caption) pairs of a slideshow node, empty captions dropped."""
     names = _split_pipe(node.get("slides", ""))
     caps = _split_pipe(node.get("slide_captions", ""))
@@ -233,7 +233,7 @@ def _cache_basename(
     """
     hashkey = (code + name_key + suffix + __version__ + mtime + extra
                + _source_cache_token()).encode()
-    return f"ggarch-{hashlib.sha1(hashkey).hexdigest()}"  # noqa: S324
+    return f"ggarch-{hashlib.sha1(hashkey).hexdigest()}"
 
 
 def _render_pair(
@@ -316,7 +316,7 @@ def _render_pair(
                     svg = render_state(st, model, dark=dark)
                     with open(outfn, "w", encoding="utf-8") as fh:
                         fh.write(svg)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 — one broken diagram must not fail the Sphinx build
                     logger.warning(f"ggarch state render error ({suffix}): {exc}")
                     results.append(None)
                     continue
@@ -338,7 +338,7 @@ def _render_pair(
                     svg = render_sequence(seq, model, dark=dark)
                     with open(outfn, "w", encoding="utf-8") as fh:
                         fh.write(svg)
-                except Exception as exc:
+                except Exception as exc:  # noqa: BLE001 — one broken diagram must not fail the Sphinx build
                     logger.warning(f"ggarch sequence render error ({suffix}): {exc}")
                     results.append(None)
                     continue
@@ -905,9 +905,9 @@ def _extract_legend_html(
             f'<line x1="0" y1="6" x2="24" y2="6" '
             f'stroke="{stroke}" stroke-width="{width or 1.5}"'
             + (f' stroke-dasharray="{dash}"' if dash else "")
-            + f'/>'
+            + '/>'
             + head
-            + f'</svg>'
+            + '</svg>'
         )
         items_html.append(
             f'<span class="ggarch-legend-item">{arrow} {encode(label)}</span>'
@@ -967,7 +967,6 @@ def html_visit_ggarch(self: object, node: ggarch) -> None:
             f'<div class="ggarch-slides" role="group" aria-label="{self.encode(alt)}">\n'
         )
 
-        any_ok = False
         for i, name in enumerate(names):
             is_seq   = name in seq_names
             is_diag  = name in diag_names
@@ -1007,7 +1006,6 @@ def html_visit_ggarch(self: object, node: ggarch) -> None:
                     f'</div>\n'
                 )
             self.body.append('</div>\n')  # .ggarch-slide
-            any_ok = True
 
         self.body.append('</div>\n')  # .ggarch-slides
 
@@ -1041,7 +1039,7 @@ def html_visit_ggarch(self: object, node: ggarch) -> None:
             and not any(d.name == view_name for d in _f.diagrams)
             and any(s.name == view_name for s in _f.sequences)
         )
-    except Exception:
+    except Exception:  # noqa: BLE001 — fall back to the name-based heuristic on any classification failure
         _is_seq = bool(sequence_name)
     is_diagram = not _is_seq
     light, dark = _render_pair(

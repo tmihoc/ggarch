@@ -15,8 +15,7 @@ Produces light and dark SVG strings via render_sequence() / render_sequence_both
 """
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 import drawsvg as dw
 
@@ -25,8 +24,6 @@ from ggarch.model import (
     AnnotationBox,
     Behaviour,
     Block,
-    GgarchFile,
-    Lifecycle,
     Model,
     Node,
     SequenceView,
@@ -43,7 +40,6 @@ from ggarch.renderer import (
     _render_kind_badge,
     _render_person,
 )
-
 
 # ---------------------------------------------------------------------------
 # Layout constants
@@ -435,8 +431,7 @@ def _close_activation(ctx: _RenderCtx, lifeline_id: str, close_y: float) -> None
             bar_x = cx - ACTIVATION_W / 2
             bar_y = open_y
             bar_h = close_y - open_y
-            if bar_h < 4:
-                bar_h = 4
+            bar_h = max(bar_h, 4)
             bar_fill  = "none"
             bar_stroke = "#888888"
             ctx.holes.append((bar_x, bar_y, ACTIVATION_W, bar_h))
@@ -457,11 +452,11 @@ def _render_arrow(
     dashed: bool = False,
     arrowhead: str = "seq-arrow",
 ) -> None:
-    line_kwargs: dict = dict(
-        stroke=ctx.arrow_color,
-        stroke_width=1,
-        marker_end=f"url(#{arrowhead})",
-    )
+    line_kwargs: dict = {
+        "stroke": ctx.arrow_color,
+        "stroke_width": 1,
+        "marker_end": f"url(#{arrowhead})",
+    }
     if dashed:
         line_kwargs["stroke_dasharray"] = "5,3"
 

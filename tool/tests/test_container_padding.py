@@ -5,7 +5,9 @@ no label, so they are the plain container padding: a nested box does not float
 in empty space under its content (Juju docs, Storage pool figure, 2026-11-27).
 """
 from ggarch.layout import (
-    CONTAINER_BOTTOM_PAD, CONTAINER_COMPACT_TOP, CONTAINER_PAD, CONTAINER_PAD_TOP,
+    CONTAINER_BOTTOM_PAD,
+    CONTAINER_COMPACT_TOP,
+    CONTAINER_PAD,
 )
 from ggarch.parser import parse
 from ggarch.solver import solve

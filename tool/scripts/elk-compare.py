@@ -19,8 +19,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from ggarch import parse, validate, solve, route, render
-from ggarch import elk
+from ggarch import elk, parse, render, route, solve, validate
 
 
 def main() -> int:
@@ -39,14 +38,14 @@ def main() -> int:
     f = parse(Path(args.model).read_text(encoding="utf-8"))
     validate(f)
     parts = ["<!doctype html><meta charset='utf-8'>",
-             "<title>Floor vs ELK — %s</title>" % Path(args.model).name,
-             "<style>body{font-family:sans-serif;max-width:1900px;"
+             f"<title>Floor vs ELK — {Path(args.model).name}</title>",
+             ("<style>body{font-family:sans-serif;max-width:1900px;"
              "margin:1rem auto}h2{margin:1.4rem 0 .3rem}"
              "p{color:#555;margin:.2rem 0 .5rem}"
              ".row{display:flex;gap:16px;align-items:flex-start}"
              ".row>div{flex:1;min-width:0}h3{font-weight:600;"
              "font-size:14px;margin:.2rem 0}svg{max-width:100%;"
-             "height:auto}</style>"]
+             "height:auto}</style>")]
     for d in f.diagrams:
         if args.only and args.only not in d.name:
             continue

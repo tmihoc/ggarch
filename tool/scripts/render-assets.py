@@ -36,7 +36,7 @@ from __future__ import annotations
 
 import argparse
 import base64
-import os
+import importlib.util
 import pathlib
 import re
 import shutil
@@ -46,11 +46,10 @@ import sys
 ROOT = pathlib.Path(__file__).parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from ggarch import parse, validate, solve, route, render
+from ggarch import parse, render, route, solve, validate
 from ggarch.errors import ParseError
 from ggarch.geometry import LABEL_FONT_SIZE
 from ggarch.sequence_renderer import render_sequence
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -128,7 +127,7 @@ def render_examples() -> None:
                     total += 1
                 idx += 1
 
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — one bad source must not stop the batch
             print(f"ERROR {src.name}: {exc}", file=sys.stderr)
             errors += 1
 
@@ -203,7 +202,7 @@ def _rasterize(svg_path: pathlib.Path, png_path: pathlib.Path,
              f"--screenshot={real_png}",
              f"--window-size={width},{height}",
              real_svg.as_uri()],
-            capture_output=True, timeout=120)
+            check=False, capture_output=True, timeout=120)
         if result.returncode == 0 and real_png.exists():
             shutil.copyfile(real_png, png_path)
             return True
@@ -252,10 +251,10 @@ def _gif_source(juju_docs: pathlib.Path) -> str:
         # Top-level views that draw from the Juju model: multi-line
         # diagram/view blocks and single-line sequence views.
         model_end = start + len(model_block)
-        for m in re.finditer(r'^(diagram|view) "[^"]*" from "Juju" \{', code, re.M):
+        for m in re.finditer(r'^(diagram|view) "[^"]*" from "Juju" \{', code, re.MULTILINE):
             if m.start() > model_end:
                 parts.append(block_at(m.start()))
-        for m in re.finditer(r'^sequence "juju [^"]*"\s+from "Juju" \{.*\}$', code, re.M):
+        for m in re.finditer(r'^sequence "juju [^"]*"\s+from "Juju" \{.*\}$', code, re.MULTILINE):
             parts.append(m.group(0))
         return "\n".join(parts) + "\n"
 
@@ -292,13 +291,12 @@ def build_gif(juju_docs: pathlib.Path, assets_dir: pathlib.Path) -> None:
     stops on the QR end slide (for slides). The story: the
     architecture.md walkthrough -- one model, three rendered views,
     the directives, the rendered Sphinx slideshow."""
-    try:
-        import cairosvg
-    except ImportError:
+    if importlib.util.find_spec("cairosvg") is None:
         print("cairosvg not installed -- skipping GIF", file=sys.stderr)
         return
 
     import drawsvg as dw
+
     from ggarch.renderer import LABEL_FONT
 
     ORANGE = "#E95420"
@@ -308,22 +306,22 @@ def build_gif(juju_docs: pathlib.Path, assets_dir: pathlib.Path) -> None:
     # Slide chrome palettes. The dark BG is the renderer's dark figure
     # background (#1E1E2E), so embedded figures sit flush on the slide.
     THEMES = [
-        ("light", False, dict(
-            BG="#FFFFFF", PANEL="#F5F5F5", DIVIDER="#CCCCCC",
-            TEXT="#222222", MUTED="#666666", BORDER="#DDDDDD",
-            FIGBORDER="#EEEEEE", CK=ORANGE, CN="#222222", CM="#999999",
-            CBLU="#1050A0", CGRN="#2D7A2D",
-            CHROME="#EBEBEB", URLBG="#FFFFFF", URLTEXT="#555555",
-            NAVBG="#FAFAFA", DOT="#CCCCCC", BTN="#555555",
-            EXPFILL="rgba(255,255,255,0.92)", EXPBORDER="#CCCCCC")),
-        ("dark", True, dict(
-            BG="#1E1E2E", PANEL="#262636", DIVIDER="#3A3A4E",
-            TEXT="#E4E4F4", MUTED="#A0A0B8", BORDER="#3A3A4E",
-            FIGBORDER="#3A3A4E", CK=ORANGE, CN="#CDD6F4", CM="#77778A",
-            CBLU="#8FA8E8", CGRN="#8CC98C",
-            CHROME="#2A2A3A", URLBG="#15151F", URLTEXT="#A0A0B8",
-            NAVBG="#23233A", DOT="#55556A", BTN="#CDD6F4",
-            EXPFILL="rgba(30,30,46,0.92)", EXPBORDER="#3A3A4E")),
+        ("light", False, {
+            "BG": "#FFFFFF", "PANEL": "#F5F5F5", "DIVIDER": "#CCCCCC",
+            "TEXT": "#222222", "MUTED": "#666666", "BORDER": "#DDDDDD",
+            "FIGBORDER": "#EEEEEE", "CK": ORANGE, "CN": "#222222", "CM": "#999999",
+            "CBLU": "#1050A0", "CGRN": "#2D7A2D",
+            "CHROME": "#EBEBEB", "URLBG": "#FFFFFF", "URLTEXT": "#555555",
+            "NAVBG": "#FAFAFA", "DOT": "#CCCCCC", "BTN": "#555555",
+            "EXPFILL": "rgba(255,255,255,0.92)", "EXPBORDER": "#CCCCCC"}),
+        ("dark", True, {
+            "BG": "#1E1E2E", "PANEL": "#262636", "DIVIDER": "#3A3A4E",
+            "TEXT": "#E4E4F4", "MUTED": "#A0A0B8", "BORDER": "#3A3A4E",
+            "FIGBORDER": "#3A3A4E", "CK": ORANGE, "CN": "#CDD6F4", "CM": "#77778A",
+            "CBLU": "#8FA8E8", "CGRN": "#8CC98C",
+            "CHROME": "#2A2A3A", "URLBG": "#15151F", "URLTEXT": "#A0A0B8",
+            "NAVBG": "#23233A", "DOT": "#55556A", "BTN": "#CDD6F4",
+            "EXPFILL": "rgba(30,30,46,0.92)", "EXPBORDER": "#3A3A4E"}),
     ]
 
     figures = {theme: _render_gif_views(juju_docs, ROOT / "build" / "gif" / theme,
@@ -525,7 +523,7 @@ def build_gif(juju_docs: pathlib.Path, assets_dir: pathlib.Path) -> None:
             cap_size = max(12, round(LABEL_FONT_SIZE * min(max_w/tw, max_h/th)))
             cap_h = max(16, int(cap_size * 1.35)) * len(caption) + 26
             y0 = max(60, (SLIDE_H - disp_h - cap_h)/2)
-            w, h, fx = _embed(d, figs[name], (SLIDE_W-max_w)/2, y0, max_w, max_h)
+            _w, h, _fx = _embed(d, figs[name], (SLIDE_W-max_w)/2, y0, max_w, max_h)
             cy = y0 + h + 22
             for line in caption:
                 _prose(d, line, SLIDE_W/2, cy, size=cap_size, color=MUTED,
@@ -658,7 +656,7 @@ def build_gif(juju_docs: pathlib.Path, assets_dir: pathlib.Path) -> None:
         slides_dir = ROOT / "build" / "gif" / theme
         slides_dir.mkdir(parents=True, exist_ok=True)
 
-        def _pngs(slide_list, start=1):
+        def _pngs(slide_list, start=1, slides_dir=slides_dir):
             out = []
             for i, slide in enumerate(slide_list, start):
                 svg_path = slides_dir / f"slide{i}.svg"
@@ -693,7 +691,7 @@ def build_gif(juju_docs: pathlib.Path, assets_dir: pathlib.Path) -> None:
             for png in pngs:
                 args += ["-delay", delay, png]
             args += ["-loop", loop, "-layers", "optimize", str(gif_path)]
-            result = subprocess.run(args, capture_output=True)
+            result = subprocess.run(args, check=False, capture_output=True)
             if result.returncode != 0:
                 print(f"GIF error: {result.stderr.decode()}", file=sys.stderr)
             else:

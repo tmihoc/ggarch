@@ -9,11 +9,12 @@ respected, port discipline where bend-neutral, and byte-stable
 geometry. This is the "Intro: Juju enters" graph with declared
 constraints instead of a hand-solved positions block.
 """
+import itertools
 import os
 
 import pytest
 
-from ggarch import parse, validate, solve, route, render
+from ggarch import parse, render, route, solve, validate
 
 os.environ.pop("GGARCH_LAYOUT", None)
 
@@ -86,7 +87,7 @@ def refined():
 class TestJujuEntersRefined:
     def test_horizontal_plane_spine(self, refined):
         """user, client, controller share one y (align-middle chain)."""
-        d, m, rl = refined
+        _d, _m, rl = refined
         ys = [rl.layout.find(nid).rect.y for nid in
               ("user", "client", "controller")]
         assert max(ys) - min(ys) <= 0.5, f"spine not y-aligned: {ys}"
@@ -95,7 +96,7 @@ class TestJujuEntersRefined:
         """clouds fanned above the controller (one row, centred on its
         axis, arrows from the mid-north face), charmhub below on the
         same axis."""
-        d, m, rl = refined
+        _d, _m, rl = refined
         cy = rl.layout.find("controller").rect
         ca = rl.layout.find("cloud_a").rect
         cb = rl.layout.find("cloud_b").rect
@@ -127,7 +128,7 @@ class TestJujuEntersRefined:
     def test_app_fan_right_of_controller(self, refined):
         """The app fan is a column right of the controller, members
         stacked and centred on the spine."""
-        d, m, rl = refined
+        _d, _m, rl = refined
         cy = rl.layout.find("controller").rect
         apps = [rl.layout.find(f"app{i}").rect for i in (1, 2, 3)]
         for r in apps:
@@ -142,7 +143,7 @@ class TestJujuEntersRefined:
         """The ADR-003 law holds on the refined view: <= 2 bends, no
         edge crosses a node rect."""
         from ggarch.geometry import seg_enters_rect
-        d, m, rl = refined
+        _d, _m, rl = refined
         rects = {n.id: n.rect for n in rl.layout.nodes}
         for e in rl.edges:
             assert e.turns <= 2, \
@@ -152,7 +153,7 @@ class TestJujuEntersRefined:
                 if nid in (e.source_id, e.target_id):
                     continue
                 pts = [(p.x, p.y) for p in e.points]
-                for p, q in zip(pts, pts[1:]):
+                for p, q in itertools.pairwise(pts):
                     assert not seg_enters_rect(
                         p, q, (r.x, r.y, r.x2, r.y2)), \
                         f"{e.source_id}->{e.target_id} crosses {nid}"
@@ -164,7 +165,7 @@ class TestJujuEntersRefined:
         labelled edges into one shared face overprint their labels on
         the disciplined straight, and label costs outrank the
         preference (the accepted trade, documented in the router)."""
-        d, m, rl = refined
+        _d, _m, rl = refined
         rects = {n.id: n.rect for n in rl.layout.nodes}
         checked = bound = 0
         undisciplined: list[str] = []
@@ -204,7 +205,7 @@ class TestJujuEntersRefined:
     def test_fan_labels_separated(self, refined):
         """The three app labels neither overlap one another nor ride
         another edge's stroke — the reason the fan gap is sized."""
-        d, m, rl = refined
+        _d, _m, rl = refined
         from ggarch.renderer import label_geometry
         strips = {}
         segs = {}

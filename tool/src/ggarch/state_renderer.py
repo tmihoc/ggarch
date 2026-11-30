@@ -25,21 +25,19 @@ border radius), not a bespoke box.
 from __future__ import annotations
 
 import math
-import drawsvg as dw
 from dataclasses import dataclass, field
+
+import drawsvg as dw
+
+from ggarch.geometry import label_geometry, rects_overlap, strip_for_edge
+from ggarch.layout import Rect
 from ggarch.model import (
-    Behaviour,
     Block,
-    GgarchFile,
     Model,
     StateView,
     Step,
-    StepKind,
 )
-
 from ggarch.presets import resolve_edge_style, resolve_style
-from ggarch.geometry import label_geometry, rects_overlap, strip_for_edge
-from ggarch.layout import Rect
 from ggarch.renderer import (
     ANNOTATION_FONT,
     LABEL_FONT,
@@ -55,7 +53,6 @@ from ggarch.router import (
     _route_order,
     _towards,
 )
-
 
 # ---------------------------------------------------------------------------
 # Layout constants
@@ -192,11 +189,11 @@ def _assign_state_bows(
                      (dy / leg, -dx / leg)))
     done: set[int] = set()
     for i in range(len(info)):
-        t1, p0a, p1a, d1, l1, n1 = info[i]
+        t1, p0a, _p1a, d1, _l1, n1 = info[i]
         if id(t1) in done:
             continue
         for j in range(i + 1, len(info)):
-            t2, p0b, p1b, d2, l2, n2 = info[j]
+            t2, p0b, _p1b, d2, _l2, n2 = info[j]
             if id(t2) in done:
                 continue
             if d1[0] * d2[0] + d1[1] * d2[1] > -0.99:

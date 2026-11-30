@@ -21,7 +21,6 @@ import dataclasses
 
 from ggarch.model import Edge, Model, Node, SelectClause
 
-
 # ---------------------------------------------------------------------------
 # Subtree stamping
 # ---------------------------------------------------------------------------

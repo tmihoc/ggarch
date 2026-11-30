@@ -94,8 +94,9 @@ def main() -> None:
         print(json.dumps(dataclasses.asdict(f), default=_default, indent=2))
 
     elif args.cmd == "solve":
-        from ggarch.solver import solve
         import dataclasses
+
+        from ggarch.solver import solve
         if not f.diagrams:
             print("error: no diagram views in file", file=sys.stderr)
             sys.exit(1)
@@ -126,8 +127,8 @@ def main() -> None:
             _fmt_node(node)
 
     elif args.cmd == "route":
-        from ggarch.solver import solve
         from ggarch.router import route
+        from ggarch.solver import solve
         if not f.diagrams:
             print("error: no diagram views in file", file=sys.stderr)
             sys.exit(1)
@@ -156,9 +157,9 @@ def main() -> None:
                   + (f'  "{e.label}"' if e.label else ""))
 
     elif args.cmd == "render":
-        from ggarch.solver import solve
-        from ggarch.router import route
         from ggarch.renderer import render
+        from ggarch.router import route
+        from ggarch.solver import solve
         if not f.diagrams:
             print("error: no diagram views in file", file=sys.stderr)
             sys.exit(1)

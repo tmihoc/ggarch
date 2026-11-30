@@ -17,9 +17,9 @@ import os
 import pytest
 
 from ggarch import parse, validate
-from ggarch.solver import solve
+from ggarch.renderer import rects_overlap, render
 from ggarch.router import route
-from ggarch.renderer import render, rects_overlap
+from ggarch.solver import solve
 
 CORPUS = os.path.join(os.path.expanduser("~"), "git", "juju", "docs")
 

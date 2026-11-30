@@ -38,9 +38,8 @@ from __future__ import annotations
 import argparse
 import collections
 import json
-import math
 
-from ggarch import parse, validate, solve, route
+from ggarch import parse, route, solve, validate
 from ggarch.instances import materialize_instances
 
 EPS = 1.0          # px tolerance for "on the face" / "at the midpoint"
@@ -249,11 +248,11 @@ def classify_view(d, f, m):
                   else (r.rect.y, r.rect.y2))
         if min(abs(coord - lo), abs(coord - hi)) <= 1.0:
             return CORNER_SEAT, "within 1 px of a face-span end"
-        if len(ms) == 1 and getattr(r, "children", None):
-            if any((cr.x <= coord <= cr.x2) if on_width
-                   else (cr.y <= coord <= cr.y2)
-                   for ch in r.children for cr in [ch.rect]):
-                return CORRIDOR, ""
+        if (len(ms) == 1 and getattr(r, "children", None)
+                and any((cr.x <= coord <= cr.x2) if on_width
+                        else (cr.y <= coord <= cr.y2)
+                        for ch in r.children for cr in [ch.rect])):
+            return CORRIDOR, ""
         return SEAT, ""
 
     for rec in endpoints:
@@ -278,7 +277,8 @@ def classify_view(d, f, m):
 
 
 def audit_file(path, out=None):
-    f = parse(open(path).read())
+    with open(path) as fh:
+        f = parse(fh.read())
     validate(f)
     report = {}
     for d in f.diagrams:

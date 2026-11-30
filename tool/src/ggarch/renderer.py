@@ -25,13 +25,18 @@ from __future__ import annotations
 import math
 import re
 import zlib
-from dataclasses import dataclass, replace
-from typing import Sequence
+from dataclasses import replace
 
 import drawsvg as dw
 
-from ggarch.layout import (CHAR_WIDTH, FONT_SIZE, PADDING_X, Rect,
-                           SolvedLayout, SolvedNode)
+from ggarch.layout import (
+    CHAR_WIDTH,
+    FONT_SIZE,
+    PADDING_X,
+    Rect,
+    SolvedLayout,
+    SolvedNode,
+)
 from ggarch.model import (
     AnnotationBadge,
     AnnotationBox,
@@ -50,7 +55,6 @@ from ggarch.presets import (
 )
 from ggarch.router import RoutedEdge, RoutedLayout
 
-
 # ---------------------------------------------------------------------------
 # Constants
 # ---------------------------------------------------------------------------
@@ -61,28 +65,24 @@ MARGIN          = 20    # px — white-space margin around the diagram
 # geometry: the single source of measurement lives in ggarch.geometry
 # (label_geometry precedent), imported by the solver, router and the
 # geometry audit. Re-exported here for existing importers.
-from ggarch.geometry import (  # noqa: E402 — re-export
+from ggarch.geometry import (
+    ANN_LABEL_LINE_H,
     ANNOTATION_FONT,
-    ann_label_text_rect,
-    choose_annotation_position,
-    LABEL_CHAR_W,
+    LABEL_CHAR_W,  # noqa: F401 — re-exported for ggarch.solver
     LABEL_CLEARANCE,
     LABEL_DESCENT,
     LABEL_FONT,
     LABEL_FONT_SIZE,
     LABEL_LINE_H,
-    LABEL_SIDE_PAD,
-    LabelGeometry,
-    Strip,
-    ANN_LABEL_LINE_H,
-    ann_band_h,
+    LABEL_SIDE_PAD,  # noqa: F401 — re-exported for ggarch.solver
     _chord_normal,
+    ann_band_h,
+    ann_label_text_rect,
+    choose_annotation_position,
     label_geometry,
     rects_overlap,
     strip_for_edge,
-    wrap_label_lines,
 )
-
 
 # ---------------------------------------------------------------------------
 # Main entry point
@@ -207,7 +207,7 @@ def _resolve_annotation_labels(view, layout, routed) -> dict:
     for e in routed.edges:
         exempt_pairs.add((e.source_id, e.target_id))
 
-    from ggarch.router import ROUTE_STROKE_W, LABEL_SHIFT_FRACS
+    from ggarch.router import LABEL_SHIFT_FRACS, ROUTE_STROKE_W
     for e in routed.edges:
         if e.strip is None or not e.strip.label:
             continue
@@ -286,7 +286,7 @@ def render(
     SVG and no gutter is reserved.  Used by the Sphinx extension, which renders
     the legend as HTML below the image instead.
     """
-    preset = get_preset(model.style.extends)
+    get_preset(model.style.extends)
     node_styles = resolve_style(model.style, dark=dark)
     edge_styles = resolve_edge_style(model.style, dark=dark)
     layout = routed.layout
@@ -310,7 +310,7 @@ def render(
             node_types, edge_types = _legend_items(layout, routed.edges, ctx)
             if not node_types and not edge_types:
                 continue
-            lw, lh = _legend_dims(node_types, edge_types)
+            lw, _lh = _legend_dims(node_types, edge_types)
             gutter = lw + _LEGEND_GAP * 2
             if ann.position in ("top-right", "bottom-right"):
                 right_extra = max(right_extra, gutter)
@@ -818,10 +818,10 @@ def _render_box(
     stroke_width = style.stroke_width
     r           = style.border_radius
 
-    rect_kwargs: dict = dict(
-        fill=fill, stroke=stroke,
-        stroke_width=stroke_width, rx=r, ry=r,
-    )
+    rect_kwargs: dict = {
+        'fill': fill, 'stroke': stroke,
+        'stroke_width': stroke_width, 'rx': r, 'ry': r,
+    }
     if stroke_dash:
         rect_kwargs["stroke_dasharray"] = stroke_dash
     g.append(dw.Rectangle(x, y, w, h, **rect_kwargs))
@@ -848,14 +848,19 @@ def _render_ported_node(
     """A node with ports: its box and label band, then each port as a small
     square centred on its side of the border (filled with the canvas colour,
     so it reads as a socket) with its label inside the node next to it."""
-    from ggarch.layout import (PORT_LABEL_FONT, PORT_LABEL_GAP, PORT_SIZE,
-                               port_center, port_label_y)
+    from ggarch.layout import (
+        PORT_LABEL_FONT,
+        PORT_LABEL_GAP,
+        PORT_SIZE,
+        port_center,
+        port_label_y,
+    )
     rect = Rect(x, y, w, h)
     ports = [f for f in node.fields if f.port]
     stroke_dash = style.stroke_dash or _lifecycle_stroke_dash(node.lifecycle)
-    box = dict(fill=style.fill if style.fill != "none" else "none",
-               stroke=style.stroke, stroke_width=style.stroke_width,
-               rx=style.border_radius, ry=style.border_radius)
+    box = {'fill': style.fill if style.fill != "none" else "none",
+               'stroke': style.stroke, 'stroke_width': style.stroke_width,
+               'rx': style.border_radius, 'ry': style.border_radius}
     if stroke_dash:
         box["stroke_dasharray"] = stroke_dash
     g.append(dw.Rectangle(x, y, w, h, **box))
@@ -917,7 +922,7 @@ def _render_structured_node(
             fill=header_fill, stroke="none",
         ))
     # Header label — white text on coloured header.
-    header_text = "#FFFFFF" if not dark else "#FFFFFF"
+    header_text = "#FFFFFF"
     g.append(dw.Text(
         node.label, FONT_SIZE,
         x + w / 2, y + FIELD_HEADER_H / 2,
@@ -1673,12 +1678,12 @@ def _render_edge(
         g = dim_wrap
     # ADR-003 decision 9: rounded joins — one attribute, zero
     # geometry, sub-pixel corners; never participates in the search.
-    path_kwargs: dict = dict(
-        fill="none",
-        stroke=es.stroke,
-        stroke_width=(3.0 if emphasized else es.stroke_width),
-        stroke_linejoin="round",
-    )
+    path_kwargs: dict = {
+        'fill': "none",
+        'stroke': es.stroke,
+        'stroke_width': (3.0 if emphasized else es.stroke_width),
+        'stroke_linejoin': "round",
+    }
     if edge.style == "dashed" or es.stroke_dash:
         path_kwargs["stroke_dasharray"] = es.stroke_dash or "6,3"
     elif edge.style == "dotted":
@@ -1758,10 +1763,10 @@ def _render_annotation(
         _render_ann_separator(g, ann, layout, ox, oy, dark)
     elif isinstance(ann, AnnotationBadge):
         _render_ann_badge(g, ann, layout, ox, oy, dark)
-    elif isinstance(ann, AnnotationLegend):
-        if node_styles is not None and edge_styles is not None:
-            _render_ann_legend(g, ann, layout, ox, oy, dark, node_styles,
-                               edge_styles, edges or [], vw=vw, vh=vh)
+    elif (isinstance(ann, AnnotationLegend)
+            and node_styles is not None and edge_styles is not None):
+        _render_ann_legend(g, ann, layout, ox, oy, dark, node_styles,
+                            edge_styles, edges or [], vw=vw, vh=vh)
 
 
 def _nodes_bounding_rect(node_ids: list[str], layout: SolvedLayout) -> Rect | None:
@@ -1814,7 +1819,7 @@ def _render_ann_box(
 
     # Annotation boxes are meta elements (ADR-003 decision 4): an
     # unfilled outline lets edges cross freely instead of routing via gates.
-    rect_kwargs: dict = dict(fill="none", stroke=color, stroke_width=1, rx=6, ry=6)
+    rect_kwargs: dict = {'fill': "none", 'stroke': color, 'stroke_width': 1, 'rx': 6, 'ry': 6}
     if dash:
         rect_kwargs["stroke_dasharray"] = dash
     g.append(dw.Rectangle(x, y, w, h, **rect_kwargs))
@@ -2012,7 +2017,7 @@ def _render_ann_legend(
     # Edge type line samples.
     for etype in seen_edge_types:
         es = edge_styles.get(etype, edge_styles.get("default", EdgeStyle()))
-        line_kwargs: dict = dict(stroke=es.stroke, stroke_width=es.stroke_width)
+        line_kwargs: dict = {'stroke': es.stroke, 'stroke_width': es.stroke_width}
         if es.stroke_dash:
             line_kwargs["stroke_dasharray"] = es.stroke_dash
         display = ann.labels.get(etype, etype)

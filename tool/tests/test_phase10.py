@@ -1,7 +1,5 @@
 """Tests for Phase 10: properties/url on model entities; legend annotation."""
-import pytest
-from ggarch import parse, validate, solve, route, render
-
+from ggarch import parse, render, route, solve, validate
 
 PROPS_SRC = """\
 model "M" {

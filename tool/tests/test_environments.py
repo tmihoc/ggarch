@@ -1,8 +1,8 @@
 """Tests for Phase 12: deployment environments."""
 import pytest
-from ggarch import parse, validate, solve, route, render
-from ggarch.errors import ValidationError
 
+from ggarch import parse, render, route, solve, validate
+from ggarch.errors import ValidationError
 
 ENV_SRC = """\
 model "Juju" {

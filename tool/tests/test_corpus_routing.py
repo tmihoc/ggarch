@@ -24,9 +24,9 @@ import sys
 import pytest
 
 from ggarch import parse, validate
-from ggarch.solver import solve
-from ggarch.router import route, ROUTE_STROKE_W
 from ggarch.geometry import STRIP_PAD, seg_box_dist
+from ggarch.router import ROUTE_STROKE_W, route
+from ggarch.solver import solve
 
 CORPUS = os.path.join(os.path.expanduser("~"), "git", "juju", "docs")
 CLEAR = ROUTE_STROKE_W / 2 + STRIP_PAD
@@ -167,7 +167,7 @@ class TestVocabulary:
         for fname, views in corpus.items():
             for view, rl in views.items():
                 rects = {}
-                def walk(n):
+                def walk(n, rects=rects):
                     rects[n.id] = n.rect
                     for c in n.children:
                         walk(c)
@@ -196,7 +196,7 @@ class TestVocabulary:
         for fname, views in corpus.items():
             for view, rl in views.items():
                 rects = {}
-                def walk(n):
+                def walk(n, rects=rects):
                     rects[n.id] = n.rect
                     for c in n.children:
                         walk(c)

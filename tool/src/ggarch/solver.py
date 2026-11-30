@@ -25,32 +25,30 @@ import math
 from collections import defaultdict, deque
 from dataclasses import replace as _dc_replace
 
-from kiwisolver import Solver, Variable, UnsatisfiableConstraint  # type: ignore
+from kiwisolver import Solver, UnsatisfiableConstraint, Variable  # type: ignore
 
 from ggarch.errors import ValidationError
+from ggarch.geometry import annotation_label_rect
+from ggarch.instances import materialize_instances
 from ggarch.layout import (
     CONTAINER_BOTTOM_PAD,
     CONTAINER_PAD,
     CONTAINER_PAD_TOP,
-    container_pad_top,
     MIN_NODE_HEIGHT,
     MIN_NODE_WIDTH,
     Rect,
     SolvedLayout,
     SolvedNode,
+    container_pad_top,
     field_node_min_size,
     min_size,
     port_node_min_size,
 )
-from ggarch.instances import materialize_instances
-from ggarch.geometry import annotation_label_rect
 from ggarch.model import (
     AnnotationBox,
     Constraint,
-    FanConstraint,
     DiagramView,
-    GgarchFile,
-    Lifecycle,
+    FanConstraint,
     Model,
     Node,
     SelectClause,
@@ -857,7 +855,7 @@ def _synthesize_auto_layout(
             return sides
 
         spine_child_aligns = []
-        for feed, hub in list(spine_aligns):
+        for feed, hub in spine_aligns:
             fn, hn = node_by_id.get(feed), node_by_id.get(hub)
             if fn is None or hn is None or not fn.children:
                 continue
@@ -956,7 +954,7 @@ def _synthesize_auto_layout(
             other = c - 1 if sweep % 2 else c + 1
             pos = {nid: i for i, nid in enumerate(columns.get(other, []))}
 
-            def key(nid: str) -> tuple[float, int]:
+            def key(nid: str, pos=pos, other=other, members=members) -> tuple[float, int]:
                 ns = [pos[t] for t in nbrs[nid]
                       if col.get(t) == other and t in pos]
                 if ns:
@@ -988,12 +986,12 @@ def _synthesize_auto_layout(
     # align-middles then contradicted the column stack and the whole
     # planes path fell back — the honest fallback hid the planes.
     # Peer-row members leave too (the peer row owns their plane).
-    for c in columns:
-        columns[c] = [nid for nid in columns[c] if nid not in fanned]
+    for c, members_c in columns.items():
+        columns[c] = [nid for nid in members_c if nid not in fanned]
     if peer_cons:
         peers = {m for c in peer_cons for m in (c.subject, c.object)}
-        for c in columns:
-            columns[c] = [nid for nid in columns[c] if nid not in peers]
+        for c, members_c in columns.items():
+            columns[c] = [nid for nid in members_c if nid not in peers]
 
     GAP = 60
     cons: list[Constraint] = []
@@ -1129,9 +1127,9 @@ def _add_uniform_sizing(
                 union(ms[i], ms[i + 1])
             if ms:
                 fan_roots.add(find(ms[0]))
-        elif isinstance(c, Constraint) and c.kind == "align-middle":
-            if c.subject in vars_by_id and c.object in vars_by_id:
-                union(c.subject, c.object)
+        elif (isinstance(c, Constraint) and c.kind == "align-middle"
+                and c.subject in vars_by_id and c.object in vars_by_id):
+            union(c.subject, c.object)
 
     groups: dict[str, list[str]] = defaultdict(list)
     for nid in list(parent):
@@ -1488,7 +1486,7 @@ def _add_auto_layout_pass(
     vars_by_id: dict[str, _NodeVars],
     select: SelectClause,
     direction_map: dict[str, str],
-    model: "Model | None" = None,
+    model: Model | None = None,
     declared: list | None = None,
 ) -> None:
     """Add sequential placement for container children.
@@ -1633,7 +1631,9 @@ def _expand_fan_constraints(
 # content: a word that cannot fit on the leg, a strip that would
 # strike a node or cross its own container's wall.
 
-from ggarch.renderer import (  # noqa: E402 — shared measurement source
+import itertools
+
+from ggarch.renderer import (
     LABEL_CHAR_W,
     LABEL_CLEARANCE,
     LABEL_LINE_H,
@@ -1658,7 +1658,7 @@ def _label_min_gap(label: str) -> float:
 
 def _pts_cross_rect(pts, x: float, y: float, x2: float, y2: float) -> bool:
     """Does the polyline enter the rect's interior (already inset)?"""
-    for (px1, py1), (px2, py2) in zip(pts, pts[1:]):
+    for (px1, py1), (px2, py2) in itertools.pairwise(pts):
         length = math.hypot(px2 - px1, py2 - py1)
         steps = max(2, int(length * 2))
         for i in range(steps + 1):
@@ -2194,7 +2194,7 @@ def _auto_layout_children(
     node: Node,
     vars_by_id: dict[str, _NodeVars],
     direction: str = "right",
-    model: "Model | None" = None,
+    model: Model | None = None,
 ) -> None:
     """Add sequential placement constraints for container children.
 

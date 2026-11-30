@@ -1,5 +1,5 @@
-from ggarch.parser import parse
 from ggarch.model import mask_fields
+from ggarch.parser import parse
 
 SRC = '''
 model "S" {

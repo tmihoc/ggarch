@@ -68,7 +68,8 @@ def _endpoint_verdict(node, p, field_id):
 
 
 def audit_file(path):
-    f = parse(open(path).read())
+    with open(path) as fh:
+        f = parse(fh.read())
     print("=" * 70)
     print(path)
     print("=" * 70)

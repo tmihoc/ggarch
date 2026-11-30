@@ -8,7 +8,8 @@ runtime→record bridge as a synthetic view edge (amber, headless) and
 auto-includes the record node.
 """
 import pytest
-from ggarch import parse, validate, solve, route, render
+
+from ggarch import parse, render, route, solve, validate
 from ggarch.errors import ValidationError
 
 

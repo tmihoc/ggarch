@@ -5,8 +5,7 @@ subtree (children included, ids prefixed "<instance>/<child>"), and
 model edges expand per instance -- zipped inside one instance's subtree,
 fanned from outside. Multiple `instances:` clauses accumulate.
 """
-from ggarch import parse, validate, solve, route
-
+from ggarch import parse, route, solve, validate
 
 SRC = """\
 model "M" {
@@ -180,6 +179,7 @@ class TestMeshPairing:
 
     def test_bad_pairing_value_rejected(self):
         import pytest
+
         from ggarch.errors import ValidationError
         src = SRC_MESH.replace("pairing: mesh", "pairing: ring")
         f = parse(src)

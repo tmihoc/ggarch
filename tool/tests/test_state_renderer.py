@@ -1,9 +1,8 @@
 """Tests for Phase 11: state view renderer."""
 import re
-import pytest
+
 from ggarch import parse, validate
 from ggarch.state_renderer import render_state, render_state_both
-
 
 STATE_SRC = """\
 model "M" {
@@ -241,7 +240,7 @@ class TestDownRightPorts:
 
     def _ports(self):
         from ggarch.layout import Rect
-        from ggarch.state_renderer import _Transition, _down_right_ports
+        from ggarch.state_renderer import _down_right_ports, _Transition
         rects = {
             "a": Rect(0, 0, 100, 40), "b": Rect(200, 0, 100, 40),
             "c": Rect(400, 0, 100, 40), "x": Rect(600, 150, 100, 40),

@@ -1,11 +1,14 @@
 """Renderer tests — SVG output validation."""
-import re
+import itertools
 import math
+import re
+
 import pytest
+
 from ggarch import parse, validate
-from ggarch.solver import solve
-from ggarch.router import route
 from ggarch.renderer import render, render_both
+from ggarch.router import route
+from ggarch.solver import solve
 
 
 def pipeline(src: str, view_name: str | None = None, dark: bool = False) -> str:
@@ -922,7 +925,7 @@ class TestErdEdgeGrammar:
         for m in re.finditer(r'<path[^>]*d="([^"]+)"', svg):
             coords = re.findall(r'[ML] ([-\d.]+) ([-\d.]+)', m.group(1))
             pts = [(float(a), float(b)) for a, b in coords]
-            segs += list(zip(pts, pts[1:]))
+            segs += list(itertools.pairwise(pts))
         assert segs, "no edge strokes rendered"
         rects = [(float(m.group(1)), float(m.group(2)),
                   float(m.group(3)), float(m.group(4)))

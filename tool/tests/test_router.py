@@ -7,11 +7,12 @@ rects (ancestor-or-self of either endpoint exempt), and earlier edges'
 strips (offsets emerge). When no clear path exists the router returns
 the cheapest-collision path and reports it.
 """
-from ggarch import parse, validate
-from ggarch.solver import solve
-from ggarch.router import Point, Rect, route, route_between
-from ggarch.geometry import seg_enters_rect, seg_seg_dist
+import itertools
 
+from ggarch import parse, validate
+from ggarch.geometry import seg_enters_rect, seg_seg_dist
+from ggarch.router import Rect, route, route_between
+from ggarch.solver import solve
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -197,7 +198,7 @@ diagram "D" from "M" {
                               + FIELD_ROW_H / 2)) < 0.1
         # Honest orthogonal legs: no diagonal between the rows.
         pts = [(p.x, p.y) for p in e.points]
-        for (x1, y1), (x2, y2) in zip(pts, pts[1:]):
+        for (x1, y1), (x2, y2) in itertools.pairwise(pts):
             assert abs(x1 - x2) < 0.1 or abs(y1 - y2) < 0.1
 
 

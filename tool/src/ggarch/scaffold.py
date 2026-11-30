@@ -19,7 +19,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-_CREATE = re.compile(r"CREATE TABLE (\w+) \((.*?)\n\);", re.S)
+_CREATE = re.compile(r"CREATE TABLE (\w+) \((.*?)\n\);", re.DOTALL)
 _FK = re.compile(r"FOREIGN KEY\s*\((\w+)\)\s*REFERENCES\s+(\w+)\s*\((\w+)\)")
 _SKIP = ("FOREIGN", "CONSTRAINT", "PRIMARY", "UNIQUE", "CHECK", "--")
 _TYPES = {"INT": "int", "INTEGER": "int", "TEXT": "text", "BOOLEAN": "bool"}

@@ -36,14 +36,18 @@ column gaps to the labels routed through them). Wall-crossings 0/0:
 the strike-avoidance contract reserves them. Label clashes are the
 step-3 router baseline (strips as collision currency).
 """
-import sys
 import math
+import sys
 
-from ggarch import parse, validate, solve, route
+from ggarch import parse, route, solve, validate
+from ggarch.geometry import (
+    STRIP_PAD,
+    ann_label_text_rect,
+    clip_strip,
+    strip_hits_clip,
+)
 from ggarch.layout import CONTAINER_PAD, CONTAINER_PAD_TOP
-from ggarch.renderer import label_geometry, _resolve_annotation_labels
-from ggarch.geometry import (STRIP_PAD, clip_strip, strip_hits_clip,
-                             annotation_label_rect, ann_label_text_rect)
+from ggarch.renderer import _resolve_annotation_labels, label_geometry
 from ggarch.router import ROUTE_STROKE_W
 
 EPS = 0.5
@@ -152,7 +156,8 @@ def strip_rect(lg):
 
 
 def audit_file(path):
-    f = parse(open(path).read())
+    with open(path) as fh:
+        f = parse(fh.read())
     validate(f, check_orphans=True, check_labels=True)
     report = {}
     for d in f.diagrams:
@@ -368,29 +373,29 @@ def audit_file(path):
                         continue
                     node_overlaps.append((rects[i].id, rects[j].id))
 
-        report[d.name] = dict(
-            ann_positions=ann_positions,
-            n_edges=len(routed.edges),
-            crossings=crossings,
-            diagonals=diagonals,
-            rotated=rotated,
-            labelled=labelled,
-            node_strikes=node_strikes,
-            wall_crossings=wall_crossings,
-            border_rides=rides,
-            label_clashes=label_clashes,
-            strip_crossings=strip_crossings,
-            residuals=residuals,
-            turns=turns,
+        report[d.name] = {
+            "ann_positions": ann_positions,
+            "n_edges": len(routed.edges),
+            "crossings": crossings,
+            "diagonals": diagonals,
+            "rotated": rotated,
+            "labelled": labelled,
+            "node_strikes": node_strikes,
+            "wall_crossings": wall_crossings,
+            "border_rides": rides,
+            "label_clashes": label_clashes,
+            "strip_crossings": strip_crossings,
+            "residuals": residuals,
+            "turns": turns,
             # Traceability (0.26.1): per-edge path/direct ratio and bend
             # count — the metric class the 0.26.0 review found hiding
             # behind green crossing metrics.
-            ratios=[e.ratio for e in routed.edges],
-            turns_list=[e.turns for e in routed.edges],
-            ann_overlaps=ann_overlaps,
-            ann_clashes=ann_clashes,
-            node_overlaps=node_overlaps,
-        )
+            "ratios": [e.ratio for e in routed.edges],
+            "turns_list": [e.turns for e in routed.edges],
+            "ann_overlaps": ann_overlaps,
+            "ann_clashes": ann_clashes,
+            "node_overlaps": node_overlaps,
+        }
     return report
 
 
@@ -422,15 +427,15 @@ def main(paths=None, gate=False):
         turns_all = []
         for view, r in report.items():
             exempt_ratios = view in GATE_RATIO_EXEMPT_VIEWS
-            nc = len(set(c[0] for c in r["crossings"]))
+            nc = len({c[0] for c in r["crossings"]})
             nd = len(r["diagonals"])
             nr = r["rotated"]
             nns = len(r["node_strikes"])
             nwc = len(r["wall_crossings"])
             nbr = len(r["border_rides"])
             nl = len(r["label_clashes"])
-            nsc = len(set(s[0] + s[1] for s in r["strip_crossings"]))
-            nres = len(set(x[0] for x in r["residuals"]))
+            nsc = len({s[0] + s[1] for s in r["strip_crossings"]})
+            nres = len({x[0] for x in r["residuals"]})
             te += r["n_edges"]
             tlab += r["labelled"]
             tc += nc; td += nd; tr += nr

@@ -18,7 +18,7 @@ strip-vs-strip intersection semantics live here.
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 # ---------------------------------------------------------------------------
 # Shared constants
@@ -268,8 +268,7 @@ def seg_box_dist(a, b, box: Box) -> float:
         ((x0, y1), (x0, y0)),
     ):
         d = seg_seg_dist(a, b, e[0], e[1])
-        if d < best:
-            best = d
+        best = min(best, d)
     return best
 
 
@@ -402,7 +401,7 @@ class Strip:
         return False
 
     # -- vs another strip ---------------------------------------------------
-    def hits_strip(self, other: "Strip") -> bool:
+    def hits_strip(self, other: Strip) -> bool:
         """Do the two strips' swept corridors collide anywhere?"""
         a, b = self, other
         # Corridor vs corridor.
@@ -576,7 +575,7 @@ def cut_seg(q0, q1, box: Box):
     return out
 
 
-def clip_strip(strip: "Strip", exempt_infl: list[Box]) -> ClipStrip:
+def clip_strip(strip: Strip, exempt_infl: list[Box]) -> ClipStrip:
     """Clip a strip against inflated exemption boxes."""
     segs: list = []
     pts = strip.points
@@ -604,7 +603,7 @@ def clip_strip(strip: "Strip", exempt_infl: list[Box]) -> ClipStrip:
                      caps=caps, owner=strip.owner)
 
 
-def strip_hits_clip(strip: "Strip", clip: ClipStrip) -> bool:
+def strip_hits_clip(strip: Strip, clip: ClipStrip) -> bool:
     """Does a full strip collide with a clipped strip's surviving
     pieces (corridor, label, caps)?"""
     for i in range(len(strip.points) - 1):

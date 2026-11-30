@@ -10,7 +10,6 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
 
-
 # ---------------------------------------------------------------------------
 # Enumerations
 # ---------------------------------------------------------------------------
@@ -73,7 +72,7 @@ class NodeField:
 PORT_SIDES = ("left", "right", "top", "bottom")
 
 
-def node_ports(node) -> list["NodeField"]:
+def node_ports(node) -> list[NodeField]:
     """The node's ports, in declaration order (empty for a node without)."""
     return [f for f in node.fields if f.port]
 
@@ -546,7 +545,7 @@ class GgarchFile:
         return None
 
 
-def mask_fields(model: "Model") -> "Model":
+def mask_fields(model: Model) -> Model:
     """A copy of the model whose record nodes carry no fields, with every
     field-qualified edge keeping its cardinality witnesses in `Edge.card`.
     Used by views that declare "fields: hidden": the record draws as a

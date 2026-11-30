@@ -1,8 +1,8 @@
 """Tests for the abstracts: relationship between nodes."""
 import pytest
+
 from ggarch import parse, validate
 from ggarch.errors import ValidationError
-
 
 # ---------------------------------------------------------------------------
 # Helpers

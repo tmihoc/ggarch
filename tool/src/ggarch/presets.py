@@ -80,8 +80,8 @@ _TEXT_DARK = "#CDD6F4"
 
 
 def _nodes(grey: str, text: str, width: float = 1) -> dict[str, NodeStyle]:
-    juju = dict(fill="none", stroke=_ORANGE, font_color=text, stroke_width=width)
-    outside = dict(fill="none", stroke=grey, font_color=text, stroke_width=width)
+    juju = {"fill": "none", "stroke": _ORANGE, "font_color": text, "stroke_width": width}
+    outside = {"fill": "none", "stroke": grey, "font_color": text, "stroke_width": width}
     return {
         "default": NodeStyle(**outside),
         # Outside Juju.

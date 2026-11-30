@@ -14,12 +14,12 @@ from __future__ import annotations
 
 from ggarch.errors import ValidationError
 from ggarch.model import (
-    Block,
     ARROWHEAD_VALUES,
     BUILTIN_EDGE_TYPES,
+    Block,
     Constraint,
-    FanConstraint,
     DiagramView,
+    FanConstraint,
     GgarchFile,
     Model,
     SelectClause,
@@ -202,7 +202,7 @@ def _validate_fk_edges(model: Model) -> None:
                 raise ValidationError(
                     f"model {model.name!r}: fk field "
                     f"{node.id}.{f.id!r} draws {n} data edges to the "
-                    f"same target {sorted(dupes)[0]!r}; each pointer is "
+                    f"same target {min(dupes)!r}; each pointer is "
                     f"drawn exactly once (distinct targets may each "
                     f"carry an edge — a DDL-declared dual reference)",
                 )
@@ -377,14 +377,14 @@ def _validate_model(model: Model) -> None:
 def _validate_steps(steps, edge_pairs, model_name, behaviour_name):
     for item in steps:
         if isinstance(item, Step):
-            if item.source != item.target:
-                if (item.source, item.target) not in edge_pairs:
-                    raise ValidationError(
-                        f"model {model_name!r}, behaviour {behaviour_name!r}: "
-                        f"step {item.source!r} -> {item.target!r} does not "
-                        f"correspond to any declared edge (checked both directions)",
-                        hint="add the edge to the model's edges block, or check for typos",
-                    )
+            if (item.source != item.target
+                    and (item.source, item.target) not in edge_pairs):
+                raise ValidationError(
+                    f"model {model_name!r}, behaviour {behaviour_name!r}: "
+                    f"step {item.source!r} -> {item.target!r} does not "
+                    f"correspond to any declared edge (checked both directions)",
+                    hint="add the edge to the model's edges block, or check for typos",
+                )
             _validate_steps(item.body, edge_pairs, model_name, behaviour_name)
         elif isinstance(item, Block):
             _validate_steps(item.body, edge_pairs, model_name, behaviour_name)

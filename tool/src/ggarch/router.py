@@ -30,30 +30,26 @@ from __future__ import annotations
 
 import math
 from collections import defaultdict
-from dataclasses import dataclass, field, replace as _dc_replace
-from typing import Sequence
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+from dataclasses import replace as _dc_replace
 
-from ggarch.layout import Rect, SolvedLayout, SolvedNode
-from ggarch.model import Edge, GgarchFile, Model
-from ggarch.instances import materialize_instances
 from ggarch.geometry import (
-    Box,
-    ClipStrip,
-    clip_strip,
-    strip_hits_clip,
-    Strip,
     STRIP_PAD,
+    Box,
+    Strip,
+    clip_strip,
     label_geometry,
     point_box_dist,
-    point_seg_dist,
     rects_overlap,
     seg_box_dist,
-    seg_box_interval,
     seg_enters_rect,
-    seg_seg_dist,
     strip_for_edge,
-    strips_overlap,
+    strip_hits_clip,
 )
+from ggarch.instances import materialize_instances
+from ggarch.layout import Rect, SolvedLayout, SolvedNode
+from ggarch.model import Edge, Model
 
 # ---------------------------------------------------------------------------
 # Tunables (measured via the audit: turns-per-edge, ratio, residuals)
@@ -379,7 +375,7 @@ def _anchor_ladder(rect: Rect) -> dict[str, list[Point]]:
             # 1/6th of the span apart — on faces of any width, and a
             # k=3 ladder reaches past obstacles hugging the face.
             step = max(SEED_STEP, (hi - lo - 2 * SEED_INSET) / 6.0)
-            for k in range(0, LADDER_K + 1):
+            for k in range(LADDER_K + 1):
                 raw = ((c,) if k == 0
                        else (c - k * step, c + k * step))
                 for v in raw:
@@ -608,11 +604,11 @@ def _ride_len(pts, src_rect, tgt_rect):
                     or abs(p_end.x - rect.x2) < 0.5):
                 ylo, yhi = sorted((p_end.y, p_in.y))
                 total += max(0.0, min(yhi, rect.y2) - max(ylo, rect.y))
-        elif abs(p_end.y - p_in.y) < 0.5:        # horizontal leg
-            if (abs(p_end.y - rect.y) < 0.5
-                    or abs(p_end.y - rect.y2) < 0.5):
-                xlo, xhi = sorted((p_end.x, p_in.x))
-                total += max(0.0, min(xhi, rect.x2) - max(xlo, rect.x))
+        elif (abs(p_end.y - p_in.y) < 0.5         # horizontal leg
+                and (abs(p_end.y - rect.y) < 0.5
+                     or abs(p_end.y - rect.y2) < 0.5)):
+            xlo, xhi = sorted((p_end.x, p_in.x))
+            total += max(0.0, min(xhi, rect.x2) - max(xlo, rect.x))
     return total
 
 
@@ -643,12 +639,12 @@ def _leg_rides(pts, src_rect, tgt_rect):
                 ylo, yhi = sorted((p_end.y, p_in.y))
                 if min(yhi, rect.y2) - max(ylo, rect.y) > 0.5:
                     return True
-        elif abs(p_end.y - p_in.y) < 0.5:    # horizontal leg
-            if (abs(p_end.y - rect.y) < 0.5
-                    or abs(p_end.y - rect.y2) < 0.5):
-                xlo, xhi = sorted((p_end.x, p_in.x))
-                if min(xhi, rect.x2) - max(xlo, rect.x) > 0.5:
-                    return True
+        elif (abs(p_end.y - p_in.y) < 0.5     # horizontal leg
+                and (abs(p_end.y - rect.y) < 0.5
+                     or abs(p_end.y - rect.y2) < 0.5)):
+            xlo, xhi = sorted((p_end.x, p_in.x))
+            if min(xhi, rect.x2) - max(xlo, rect.x) > 0.5:
+                return True
     return False
 
 
@@ -942,7 +938,7 @@ def _route_candidates_eval(
                         cost += (LABEL_NODE_COST * node_hits
                                  + LABEL_OTHER_COST * other_hits)
                         order = (fs_i, ft_i, si, ti, form_rank,
-                                 u_mi if u_mi >= 0 else 0)
+                                 max(u_mi, 0))
                         if clear:
                             if best_clear is None or \
                                     (cost, order) < (best_clear[2],
@@ -1219,7 +1215,7 @@ def _route_edge_full(
         return [_face_point(src_rect, _dominant_face(src_rect, tgt_rect)),
                 _face_point(tgt_rect, _dominant_face(tgt_rect, src_rect))], \
             False
-    pts, bends = chosen[0], chosen[1]
+    pts, _bends = chosen[0], chosen[1]
     return [Point(p.x, p.y) for p in pts], best_clear is not None
 
 
@@ -1547,12 +1543,12 @@ def _port_sets(ordered, layout, fan_faces, pair_biased):
                         sides.add(None)
                         break
                     ocx = orect.rect.x + orect.rect.w / 2.0
-                    cy = r.y + r.h / 2.0
-                    cx = r.x + r.w / 2.0
+                    r.y + r.h / 2.0
+                    r.x + r.w / 2.0
                     if face == "right":
-                        sides.add(ocx_ok := ocx > r.x2 - 0.5)
+                        sides.add(ocx > r.x2 - 0.5)
                     elif face == "left":
-                        sides.add(ocx_ok := ocx < r.x + 0.5)
+                        sides.add(ocx < r.x + 0.5)
                     elif face == "top":
                         sides.add((orect.rect.y + orect.rect.h / 2.0)
                                   < r.y + 0.5)
@@ -1565,8 +1561,7 @@ def _port_sets(ordered, layout, fan_faces, pair_biased):
             d = PAIR_BIAS * 2.0
         else:
             d = min(PORT_GAP, usable / (len(edges) - 1))
-            if d < 1.0:
-                d = 1.0
+            d = max(d, 1.0)
         # A pair face drops the CENTER slot: both strokes take the
         # symmetric ±d/2 slots — the whole point of the pair is that
         # neither stroke rides the axis (the "same look", reviewer
@@ -1642,7 +1637,7 @@ def _through_pair_far_end_symmetry(routed_edges, layout) -> None:
         # north face, the other leaves east) is not a port pair.
         r = node.rect
 
-        def _anchor_face(e, which):
+        def _anchor_face(e, which, r=r):
             p = e.points[0] if which == "src" else e.points[-1]
             return _nearest_face(r, p)
 
@@ -1947,7 +1942,7 @@ def route(layout: SolvedLayout, model: Model, select) -> RoutedLayout:
             spacing = min(PORT_GAP, usable / (len(ms) - 1)) \
                 if len(ms) > 1 else 0.0
             center = (lo + hi) / 2.0
-            key = (lambda m: m[2].rect.cy if side == "src" and face in
+            key = (lambda m, side=side, face=face: m[2].rect.cy if side == "src" and face in
                    ("right", "left") else
                    m[1].rect.cy if face in ("right", "left") else
                    m[2].rect.cx if side == "src" else m[1].rect.cx)
@@ -2405,8 +2400,7 @@ def _seg_dist(a, b, c, d):
             qx = c[0] + (d[0] - c[0]) * j / n
             qy = c[1] + (d[1] - c[1]) * j / n
             dd = math.hypot(px - qx, py - qy)
-            if dd < best:
-                best = dd
+            best = min(best, dd)
     return best
 
 

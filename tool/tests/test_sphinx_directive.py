@@ -6,7 +6,6 @@ resolution paths end to end.
 """
 import pytest
 
-
 STATE_MODEL = """\
 model "M" {
   nodes {
@@ -176,7 +175,7 @@ class TestCaptionMarkup:
         app.build()
         try:
             html = (app.outdir / "index.html").read_text()
-            m = re.search(r"<figcaption>(.*?)</figcaption>", html, re.S)
+            m = re.search(r"<figcaption>(.*?)</figcaption>", html, re.DOTALL)
             assert m, "figcaption missing"
             cap = m.group(1)
             assert 'class="reference internal"' in cap, cap
@@ -287,6 +286,7 @@ class TestSlideshowCaptionsAreText:
 
     def test_markdown_visitor_numbers_the_captions(self):
         from docutils import nodes
+
         from ggarch.sphinxcontrib_ggarch import ggarch, markdown_visit_ggarch
 
         node = ggarch()
@@ -312,6 +312,7 @@ class TestSlideshowCaptionsAreText:
         inline the whole model file verbatim (measured 84% of
         llms-full.txt on the Juju docs)."""
         from docutils import nodes
+
         from ggarch.sphinxcontrib_ggarch import ggarch, markdown_visit_ggarch
 
         node = ggarch()

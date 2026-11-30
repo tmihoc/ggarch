@@ -10,11 +10,11 @@ machinery an ELK build cannot express). ELK owns positions and edge
 routes for the views it serves; determinism holds; the parallel ELK
 build runs through scripts/elk-compare.py.
 """
-import json
 import os
+
 import pytest
 
-from ggarch import parse, validate, solve, route, render
+from ggarch import parse, render, route, solve, validate
 
 BUNDLE = os.environ.get("GGARCH_ELK_BUNDLE")
 NODE = __import__("shutil").which("node") is not None

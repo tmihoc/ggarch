@@ -66,7 +66,7 @@ class TestParseDdl:
     def test_columns_skip_constraints_and_comments(self, tables):
         cols = {c[0] for c in tables["application"]["columns"]}
         assert "uuid" in cols and "note" in cols
-        assert not any(c.startswith("CONSTRAINT") or c.startswith("fk_")
+        assert not any(c.startswith(("CONSTRAINT", "fk_"))
                        for c in cols)
 
     def test_fks_reference_parent_and_column(self, tables):

@@ -1,10 +1,9 @@
 """Solver tests — constraint satisfaction and geometry."""
 import pytest
-from ggarch import parse, validate
-from ggarch.solver import solve
-from ggarch.errors import ValidationError
-from ggarch.layout import CONTAINER_PAD_TOP
 
+from ggarch import parse, validate
+from ggarch.layout import CONTAINER_PAD_TOP
+from ggarch.solver import solve
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -319,7 +318,7 @@ diagram "D" from "M" {
     a min-height: %d
   }
 }
-""" % minimum
+""" % minimum  # noqa: UP031 — f-string would need escaping every literal {}/{{}} in the .ggarch source above
         layout = solve_src(src)
         machine = layout.find("a").rect
         api = layout.find("a/api").rect

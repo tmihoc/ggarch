@@ -20,8 +20,8 @@ import os
 import pytest
 
 from ggarch import parse, validate
-from ggarch.solver import solve
 from ggarch.router import route
+from ggarch.solver import solve
 
 CORPUS = os.path.join(os.path.expanduser("~"), "git", "juju", "docs")
 
@@ -73,12 +73,12 @@ def _rides_an_endpoint_border(pts, rects):
                 ylo, yhi = sorted((p_end.y, p_in.y))
                 if min(yhi, rect.y2) - max(ylo, rect.y) > 0.5:
                     return True
-        elif abs(p_end.y - p_in.y) < 0.5:    # horizontal leg
-            if (abs(p_end.y - rect.y) < 0.5
-                    or abs(p_end.y - rect.y2) < 0.5):
-                xlo, xhi = sorted((p_end.x, p_in.x))
-                if min(xhi, rect.x2) - max(xlo, rect.x) > 0.5:
-                    return True
+        elif (abs(p_end.y - p_in.y) < 0.5    # horizontal leg
+                and (abs(p_end.y - rect.y) < 0.5
+                     or abs(p_end.y - rect.y2) < 0.5)):
+            xlo, xhi = sorted((p_end.x, p_in.x))
+            if min(xhi, rect.x2) - max(xlo, rect.x) > 0.5:
+                return True
     return False
 
 

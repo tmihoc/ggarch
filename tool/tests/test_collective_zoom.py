@@ -20,9 +20,9 @@ import pytest
 
 from ggarch import parse, validate
 from ggarch.errors import ValidationError
-from ggarch.solver import solve
-from ggarch.router import route
 from ggarch.renderer import render
+from ggarch.router import route
+from ggarch.solver import solve
 
 MODEL_NODES = """
 model "Z" {
@@ -44,8 +44,6 @@ def _diagram(*views: str) -> str:
 
 def _render(f, name):
     from ggarch.solver import solve
-    from ggarch.router import route
-    from ggarch.renderer import render
     d = next(x for x in f.diagrams if x.name == name)
     m = f.get_model("Z")
     return render(route(solve(d, m), m, d.select), m, d), solve(d, m)
@@ -144,7 +142,7 @@ def test_labels_hidden_suppresses_labels_before_routing():
         '           labels: hidden } \n'
         '}'))
     validate(f)
-    svg, solved = _render(f, "v")
+    svg, _solved = _render(f, "v")
     assert svg.count("textPath") == 0
     from ggarch.router import route as _route
     r = _route(solve(next(x for x in f.diagrams if x.name == "v"),

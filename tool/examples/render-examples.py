@@ -16,7 +16,7 @@ import sys
 ROOT = pathlib.Path(__file__).parent
 sys.path.insert(0, str(ROOT.parent / "src"))
 
-from ggarch import parse, validate, solve, route, render
+from ggarch import parse, render, route, solve, validate
 from ggarch.sequence_renderer import render_sequence
 
 
@@ -79,7 +79,7 @@ def main() -> None:
             for name in written:
                 print(f"  {name}")
             total += len(written)
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 — one bad example must not stop the batch
             print(f"ERROR {src.name}: {exc}", file=sys.stderr)
             errors += 1
 

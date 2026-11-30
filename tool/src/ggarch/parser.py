@@ -7,7 +7,7 @@ from __future__ import annotations
 import importlib.resources
 from pathlib import Path
 
-from lark import Lark, Token, Transformer, v_args
+from lark import Lark, Transformer, v_args
 
 from ggarch.errors import ParseError
 from ggarch.model import (
@@ -21,11 +21,10 @@ from ggarch.model import (
     Block,
     Cardinality,
     Constraint,
-    FanConstraint,
     DiagramView,
     Edge,
-
     Environment,
+    FanConstraint,
     GgarchFile,
     InstanceSpec,
     Lifecycle,
@@ -46,7 +45,7 @@ def _load_grammar() -> str:
     try:
         ref = importlib.resources.files("ggarch").joinpath("grammar.lark")
         return ref.read_text(encoding="utf-8")
-    except Exception:
+    except Exception:  # noqa: BLE001 — importlib.resources failure mode varies by Python/packaging backend
         here = Path(__file__).parent
         return (here / "grammar.lark").read_text(encoding="utf-8")
 

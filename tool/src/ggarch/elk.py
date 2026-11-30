@@ -22,8 +22,7 @@ import tempfile
 from dataclasses import replace as _dc_replace
 from pathlib import Path
 
-from ggarch.layout import SolvedLayout, SolvedNode, Rect
-from ggarch.layout import min_size
+from ggarch.layout import Rect, SolvedLayout, SolvedNode, min_size
 
 RUNNER_JS = """
 const fs = require('fs');
@@ -187,7 +186,7 @@ def layout_view(diagram, model, select):
         fin.write_text(json.dumps({"bundle": bundle, "graphs": [graph]}))
         proc = subprocess.run(
             ["node", str(runner), bundle, str(fin), str(fout)],
-            capture_output=True, text=True, timeout=120,
+            check=False, capture_output=True, text=True, timeout=120,
             cwd=str(Path(bundle).parent.parent))
         if proc.returncode != 0 or not fout.exists():
             return None

@@ -1,8 +1,10 @@
 """Tests for example .ggarch files — one test class per file."""
 import re
 from pathlib import Path
+
 import pytest
-from ggarch import parse, validate, solve, route, render
+
+from ggarch import parse, render, route, solve, validate
 from ggarch.sequence_renderer import render_sequence
 
 EXAMPLES = Path(__file__).parent.parent / "examples"

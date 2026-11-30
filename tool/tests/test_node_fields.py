@@ -1,9 +1,9 @@
 """Tests for Phase 9: node fields (record/class shapes, field-qualified edges)."""
 import pytest
-from ggarch import parse, validate, solve, route, render
+
+from ggarch import parse, render, route, solve, validate
 from ggarch.errors import ValidationError
 from ggarch.layout import FIELD_HEADER_H, FIELD_ROW_H, field_node_min_size
-
 
 # ---------------------------------------------------------------------------
 # Shared fixtures
@@ -212,7 +212,7 @@ class TestFkCompleteness:
 
 class TestFieldLayout:
     def test_field_node_min_size(self):
-        w, h = field_node_min_size("user", 3)
+        _w, h = field_node_min_size("user", 3)
         assert h == FIELD_HEADER_H + 3 * FIELD_ROW_H + 4
 
     def test_solved_node_carries_fields(self):

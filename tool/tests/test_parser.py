@@ -1,14 +1,14 @@
 """Parser and validator tests."""
 import pytest
+
 from ggarch import parse, validate
-from ggarch.errors import ParseError, ValidationError
+from ggarch.errors import ValidationError
 from ggarch.model import (
     Cardinality,
     GgarchFile,
     Lifecycle,
     StepKind,
 )
-
 
 # ---------------------------------------------------------------------------
 # Helpers
@@ -885,7 +885,7 @@ model "M" {
             validate(f, check_orphans=True)
 
     def test_records_chip_renders(self):
-        from ggarch import solve, route, render
+        from ggarch import render, route, solve
         src = """\
 model "M" {
   nodes {

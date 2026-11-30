@@ -52,9 +52,9 @@ def test_context_node_must_be_selected():
 
 
 def test_context_renders_differently_than_the_model_type():
-    from ggarch.solver import solve
-    from ggarch.router import route
     from ggarch.renderer import render
+    from ggarch.router import route
+    from ggarch.solver import solve
     f = parse(SRC)
     validate(f)
     out = {}

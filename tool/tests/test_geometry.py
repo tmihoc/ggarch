@@ -8,14 +8,12 @@ everywhere, never replicated).
 """
 from ggarch.geometry import (
     ARROWHEAD_SIZE,
-    Strip,
     point_box_dist,
     seg_box_dist,
     seg_seg_dist,
     strip_for_edge,
     strips_overlap,
 )
-
 
 # ---------------------------------------------------------------------------
 # Primitives
