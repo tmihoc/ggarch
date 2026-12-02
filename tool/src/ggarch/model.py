@@ -213,6 +213,7 @@ class StyleRule:
     stroke_dash: str = ""    # "" | "6,3" | "2,2"
     arrowhead: str = ""      # filled | open | hollow | none — edge rules only (ADR-004)
     arrowhead_size: int = 0  # px — 0 = unset: the preset's size applies
+    extends: str = ""       # built-in node type from the selected preset
 
 
 @dataclass

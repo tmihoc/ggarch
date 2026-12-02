@@ -2,6 +2,7 @@
 import itertools
 import math
 import re
+from xml.etree import ElementTree as ET
 
 import pytest
 
@@ -38,6 +39,35 @@ diagram "D" from "M" {
   positions { a left-of b gap: 80 }
 }
 """
+
+
+@pytest.mark.parametrize("dark", [False, True])
+def test_custom_node_keeps_preset_shape_when_its_color_changes(dark):
+    source = """\
+model "M" {
+  nodes {
+    a [type: prior, label: "Subnet"]
+    b [type: entity, label: "Subnet"]
+  }
+  edges { a -> b [type: control] }
+  style {
+    extends: juju
+    prior { extends: entity stroke: "#949494" }
+    @dark { prior { extends: entity stroke: "#777780" } }
+  }
+}
+diagram "D" from "M" {
+  select { nodes: a b edges: type control }
+  emphasize { focus [a b] }
+}
+"""
+    svg = ET.fromstring(pipeline(source, dark=dark))
+    ns = {"s": "http://www.w3.org/2000/svg"}
+    before, after = svg.findall(".//s:g[@id='ggarch-nodes']/s:rect", ns)
+    assert before.get("stroke") == ("#777780" if dark else "#949494")
+    assert after.get("stroke") == "#E95420"
+    for prop in ("fill", "rx", "ry", "stroke-width", "stroke-dasharray"):
+        assert before.get(prop) == after.get(prop)
 
 
 class TestSVGStructure:

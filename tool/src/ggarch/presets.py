@@ -166,10 +166,14 @@ def get_preset(name: str) -> ResolvedStyle:
 def resolve_style(model_style, dark: bool = False) -> dict[str, NodeStyle]:
     """Merge a model's style block onto the preset, returning node styles."""
     preset = get_preset(model_style.extends)
-    bank = dict(preset.node_dark if dark else preset.node_light)
+    preset_nodes = preset.node_dark if dark else preset.node_light
+    bank = dict(preset_nodes)
     rules = model_style.dark_node_rules if dark else model_style.node_rules
     for type_name, rule in rules.items():
-        existing = bank.get(type_name, NodeStyle())
+        if rule.extends:
+            existing = preset_nodes[rule.extends]
+        else:
+            existing = bank.get(type_name, NodeStyle())
         # Override only fields that were explicitly set in the model.
         # Every other field (the dash, the badge, ...) is kept from the
         # preset: an override of one property must not reset the rest.

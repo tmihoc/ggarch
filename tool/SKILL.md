@@ -134,6 +134,7 @@ style {
   extends: juju
 
   my-node-type { fill: "#123456" stroke: "#456" }     // custom node type
+  historical-entity { extends: entity stroke: "#949494" }  // reuse a preset node type
   edge my-edge-type { stroke: "#8E44AD" stroke-width: 2 }  // custom edge type
 
   @dark {
