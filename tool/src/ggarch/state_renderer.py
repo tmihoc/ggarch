@@ -498,14 +498,11 @@ def render_state(
         for t in routed:
             t.pts = [(x + pad_x, y + pad_y) for x, y in t.pts]
 
-    bg = "#1E1E2E" if dark else "#FFFFFF"
     text_color = "#CDD6F4" if dark else "#333333"
     arrow_color = "#AAAAAA" if dark else "#555555"
-    state_fill = "#2A2A3E" if dark else "#F5F5F5"
     state_stroke = "#5555AA" if dark else "#8888CC"
 
     drawing = dw.Drawing(w, h, origin=(0, 0))
-    drawing.append(dw.Rectangle(0, 0, w, h, fill=bg))
 
     # Arrowhead.
     s = edge_styles["default"].arrowhead_size
@@ -551,7 +548,7 @@ def render_state(
         actions = actions_of[sid]
         bh = STATE_H + len(actions) * 14
 
-        sfill  = style.fill if style and style.fill != "none" else state_fill
+        sfill = style.fill if style else "none"
         sstroke = style.stroke if style else state_stroke
         # Shared shape machinery: the style's border radius, not a
         # bespoke box (one node, one visual identity).

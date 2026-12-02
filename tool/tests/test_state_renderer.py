@@ -1,5 +1,6 @@
 """Tests for Phase 11: state view renderer."""
 import re
+from xml.etree import ElementTree as ET
 
 from ggarch import parse, validate
 from ggarch.state_renderer import render_state, render_state_both
@@ -95,6 +96,13 @@ class TestStateRendering:
         dark  = _svg(dark=True)
         assert "<svg" in dark
         assert light != dark
+
+    def test_juju_states_and_canvas_are_transparent(self):
+        ns = {"svg": "http://www.w3.org/2000/svg"}
+        for dark in (False, True):
+            root = ET.fromstring(_svg(dark=dark))
+            rectangles = root.findall(".//svg:rect", ns)
+            assert [rect.get("fill") for rect in rectangles] == ["none"] * 3
 
     def test_render_both(self):
         f = parse(STATE_SRC); validate(f)
