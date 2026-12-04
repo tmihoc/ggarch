@@ -40,8 +40,8 @@ from ggarch.model import (
 from ggarch.presets import resolve_edge_style, resolve_style
 from ggarch.renderer import (
     ANNOTATION_FONT,
-    LABEL_FONT,
     _edge_path_d,
+    _render_label,
     draw_path_label,
 )
 from ggarch.router import (
@@ -500,7 +500,6 @@ def render_state(
 
     text_color = "#CDD6F4" if dark else "#333333"
     arrow_color = "#AAAAAA" if dark else "#555555"
-    state_stroke = "#5555AA" if dark else "#8888CC"
 
     drawing = dw.Drawing(w, h, origin=(0, 0))
 
@@ -542,31 +541,21 @@ def render_state(
         node = model.find_node(sid)
         label = node.label if node else sid
         ntype = node.type if node else "default"
-        style = node_styles.get(ntype, node_styles.get("default"))
+        style = node_styles.get(ntype, node_styles["default"])
 
         # Internal actions for this state.
         actions = actions_of[sid]
         bh = STATE_H + len(actions) * 14
 
-        sfill = style.fill if style else "none"
-        sstroke = style.stroke if style else state_stroke
-        # Shared shape machinery: the style's border radius, not a
-        # bespoke box (one node, one visual identity).
-        srx = style.border_radius if style else 4
+        # State boxes keep their own geometry but use the shared node style.
+        sstroke = style.stroke
 
         content.append(dw.Rectangle(
             x, y, STATE_W, bh,
-            fill=sfill, stroke=sstroke, stroke_width=1.5,
-            rx=srx, ry=srx,
+            fill=style.fill, stroke=sstroke, stroke_width=1.5,
+            rx=style.border_radius, ry=style.border_radius,
         ))
-        # State name.
-        name_color = style.font_color if style else text_color
-        content.append(dw.Text(
-            label, 12, cx, cy,
-            font_family=LABEL_FONT, fill=name_color,
-            text_anchor="middle", dominant_baseline="central",
-            font_weight="bold",
-        ))
+        _render_label(content, cx, cy, label, style, font_size=12)
         # Internal actions below the name.
         if actions:
             content.append(dw.Line(

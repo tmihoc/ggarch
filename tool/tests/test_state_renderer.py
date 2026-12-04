@@ -71,11 +71,17 @@ class TestStateRendering:
         assert "<svg" in svg
         assert "</svg>" in svg
 
-    def test_state_labels_present(self):
-        svg = _svg()
-        assert "Idle" in svg
-        assert "Running" in svg
-        assert "Error" in svg
+    def test_juju_state_labels_use_regular_weight(self):
+        names = {"Idle", "Running", "Error"}
+        ns = {"svg": "http://www.w3.org/2000/svg"}
+        for dark in (False, True):
+            root = ET.fromstring(_svg(dark=dark))
+            weights = {
+                text.text: text.get("font-weight", "normal")
+                for text in root.findall(".//svg:text", ns)
+                if text.text in names
+            }
+            assert weights == dict.fromkeys(names, "normal")
 
     def test_transition_labels_present(self):
         svg = _svg()
