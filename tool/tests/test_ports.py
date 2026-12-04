@@ -1,4 +1,6 @@
 """Ports: labelled sockets on a node's border that edges end on."""
+from xml.etree import ElementTree as ET
+
 import pytest
 
 from ggarch import parse, render, route, solve, validate
@@ -134,6 +136,30 @@ def test_edges_out_of_two_ports_are_separate_level_arrows():
     for e in out_of_app:
         assert e.points[-1].x == pytest.approx(offer.rect.x)
         assert len(e.points) == 2                                     # straight across
+
+
+def test_single_side_port_centres_the_arrow_and_leaves_room_for_the_title():
+    src = (SRC.replace('label: "Application"', r'label: "Application\nDatabase"')
+           .replace('        b [label: "Endpoint B"]\n', '')
+           .replace('        c [label: "Endpoint C"]\n', '')
+           .replace('    offer -> app.b [type: control, label: "includes"]\n', ''))
+    d, m, layout, routed = _solved(src)
+    app = layout.find("app")
+    edge, = routed.edges
+    assert len(edge.points) == 2
+    assert [p.y for p in edge.points] == pytest.approx([app.rect.cy, app.rect.cy])
+
+    nodes = ET.fromstring(render(routed, m, d)).find(".//{*}g[@id='ggarch-nodes']")
+    labels = {text.text: text for text in nodes.findall("{*}text")}
+    first, last, port = (labels[name] for name in ("Application", "Database", "Endpoint A"))
+    box = next(rect for rect in nodes.findall("{*}rect")
+               if float(rect.get("x")) + float(rect.get("width")) / 2
+               == pytest.approx(float(first.get("x"))))
+    top = float(box.get("y"))
+    midpoint = top + float(box.get("height")) / 2
+    assert float(port.get("y")) == pytest.approx(midpoint)
+    assert float(first.get("y")) - float(first.get("font-size")) / 2 >= top + 6
+    assert float(last.get("y")) + float(last.get("font-size")) / 2 <= midpoint - 10
 
 
 def test_rendered_svg_draws_every_port_and_its_label():

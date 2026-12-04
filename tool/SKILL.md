@@ -207,9 +207,11 @@ offer -> offer_app.endpoint_a [type: control, label: "includes"]
 offer -> offer_app.endpoint_b [type: control]
 ```
 
-- `side` is `left` (the default), `right`, `top` or `bottom`. Left and right
-  ports stack in rows below the node's label, in declaration order; top and
-  bottom ports spread evenly along their face.
+- `side` is `left` (the default), `right`, `top` or `bottom`. With only one
+  row of left and right ports and no top or bottom ports, that row sits at
+  the node's midpoint below the title. Otherwise, side ports stack in rows
+  below the title, in declaration order. Top and bottom ports spread evenly
+  along their face.
 - Each port draws as a small square centred on the border, filled with the
   canvas colour so it reads as a socket, with its label inside the node next
   to it. A port that no edge reaches is drawn the same way: an unused socket.
