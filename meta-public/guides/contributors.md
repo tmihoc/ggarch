@@ -45,3 +45,19 @@ bash scripts/check-dist.sh
 ```
 
 Keep `tool/LICENSE` identical to the repository's `LICENSE` if you update it.
+
+## Publishing to PyPI
+
+Publish only from [`tmihoc/ggarch`](https://github.com/tmihoc/ggarch). Before
+configuring the PyPI Trusted Publisher, set up the GitHub `pypi` environment
+with required reviewers and restrict deployments to `v*` tags. Protect those
+tags from unauthorized creation, modification, and deletion. In
+[PyPI's publishing settings](https://pypi.org/manage/account/publishing/),
+register `ggarch` with GitHub owner `tmihoc`, repository `ggarch`, workflow
+`release.yml`, and environment `pypi`.
+
+When CI is green on the release commit on `main`, push an annotated
+`v<version>` tag matching the package version. Approve the `pypi`
+deployment only after the release build and artifact checks pass. After
+upload, install the exact version from PyPI in a fresh environment before
+updating downstream pins.
