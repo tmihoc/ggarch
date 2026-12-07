@@ -1,18 +1,25 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77.0.3", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "ggarch"
-version = "0.23.0"
-description = "Grammar of Architecture Diagrams"
-license = { text = "Apache-2.0" }
+dynamic = ["version"]
+description = "Model-driven architecture diagrams with constraint-based layout"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 dependencies = [
     "lark>=1.1",
     "kiwisolver>=1.4",
     "drawsvg>=2.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/tmihoc/ggarch"
+Documentation = "https://github.com/tmihoc/ggarch/blob/main/meta-public/guides/users.md"
+Issues = "https://github.com/tmihoc/ggarch/issues"
 
 [project.optional-dependencies]
 sphinx = ["sphinx>=7.0"]
@@ -26,12 +33,13 @@ dev = [
 [project.scripts]
 ggarch = "ggarch.cli:main"
 
+[tool.setuptools.dynamic]
+version = { attr = "ggarch.__version__" }
+
 [tool.setuptools.packages.find]
 where = ["src"]
 
-# grammar.lark ships inside the package — the parser loads it via
-# importlib.resources; without this, a non-editable install (CI) has
-# no grammar and every parse fails (caught by the CI dry-run).
+# The parser loads this grammar from the installed package via importlib.resources.
 [tool.setuptools.package-data]
 ggarch = ["grammar.lark"]
 

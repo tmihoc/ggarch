@@ -1,22 +1,27 @@
-# ggarch tool
+# ggarch
 
-This directory contains ggarch itself: the grammar, renderer, and CLI. Start
-at the [specification](SPEC.md) for the full grammar, node types, edge
-types, and annotation kinds. Start at the [skill](SKILL.md) for how to write
-and edit `.ggarch` files, including working with an AI coding assistant.
+ggarch turns a text model of a system into architecture diagrams. Declare
+nodes, relationships, and behaviours once, then select what to show in each
+view. Render topology, class, sequence, and state-machine diagrams as SVG,
+or embed them and build slideshows in Sphinx.
 
-- [`src/ggarch/`](src/ggarch/__init__.py): the package (parser, layout
-  solver, router, renderers, Sphinx extension, CLI).
-- [`tests/`](tests/): the test suite.
-- [`examples/`](examples/README.md): worked `.ggarch` files and their
-  rendered output.
-- [`scripts/`](scripts/render-assets.py): maintenance and audit scripts
-  (regenerating README assets, geometry/anchor audits).
-- [`pyproject.toml`](pyproject.toml): package metadata and dependencies.
+Requires Python 3.11 or newer. From a repository checkout, install with
+`python -m pip install ./tool`, or `python -m pip install "./tool[sphinx]"`
+to use the Sphinx extension.
 
-Install from this directory:
+To try the CLI, save the
+[`class-diagram.ggarch` example](https://raw.githubusercontent.com/tmihoc/ggarch/main/tool/examples/class-diagram.ggarch)
+locally and run:
 
 ```bash
-cd tool
-pip install -e .
+ggarch check class-diagram.ggarch
+ggarch render class-diagram.ggarch --view "Agent class hierarchy" --out agents
 ```
+
+This writes `agents-light.svg` and `agents-dark.svg`. For Sphinx, add
+`ggarch.sphinxcontrib_ggarch` to `extensions` in `conf.py` and use the
+[`ggarch` directive](https://github.com/tmihoc/ggarch/blob/main/tool/SKILL.md#sphinx-extension).
+
+- [User guide](https://github.com/tmihoc/ggarch/blob/main/meta-public/guides/users.md)
+- [Language specification](https://github.com/tmihoc/ggarch/blob/main/tool/SPEC.md)
+- [Contributor guide](https://github.com/tmihoc/ggarch/blob/main/meta-public/guides/contributors.md)

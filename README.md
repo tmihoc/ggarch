@@ -7,7 +7,6 @@ Grammar of Graphics (ggplot2), Mermaid's sequence diagrams, and
 Structurizr's model-driven approach.
 
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
-[![Version: 0.23.0](https://img.shields.io/badge/version-0.23.0-orange.svg)](tool/SPEC.md)
 
 See [the comparison guide](meta-public/guides/comparison.md) for a detailed
 comparison with Mermaid, D2, Graphviz, PlantUML, Structurizr, and Ilograph.

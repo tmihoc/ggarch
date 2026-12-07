@@ -26,11 +26,22 @@ and validator must keep.
 
 ## Checking changes
 
-CI runs lint and the test suite on every push and pull request (see
-`.github/workflows/ci.yml`). Run the same checks locally before pushing:
+CI runs lint, tests, and distribution checks on every push to `main` and
+pull request (see `.github/workflows/ci.yml`). Run the same checks locally
+before pushing:
 
 ```bash
 cd tool
 ruff check .
 pytest
 ```
+
+For packaging changes, build and smoke-test both distributions:
+
+```bash
+cd tool
+python -m pip install build twine
+bash scripts/check-dist.sh
+```
+
+Keep `tool/LICENSE` identical to the repository's `LICENSE` if you update it.
