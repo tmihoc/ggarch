@@ -514,6 +514,9 @@ select {
   (source/target pairs, optional `[type: x]` qualifier). The model stays
   complete; each view tells the story it exists to tell. Multiple refs,
   space-separated.
+- `hidden: a b` — progressively reveal one layout. Keep the node, edge and
+  position declarations the same in each view. Hidden nodes, their contents,
+  and edges to or from them are invisible but keep their solved positions.
 - `records: shown` / `records: hidden` — the bridges render when
   declared (below); `hidden` suppresses the derived chips on this view
   even where nodes carry `records:` (for views whose label crowding the
