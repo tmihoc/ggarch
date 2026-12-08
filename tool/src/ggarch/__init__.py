@@ -6,4 +6,4 @@ from ggarch.solver import solve
 from ggarch.validator import validate
 
 __all__ = ["parse", "render", "render_both", "route", "solve", "validate"]
-__version__ = "0.26.15"
+__version__ = "0.26.16"
