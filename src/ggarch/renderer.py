@@ -441,11 +441,20 @@ def render(
     nodes_g = dw.Group(id="ggarch-nodes")
     edges_g = dw.Group(id="ggarch-edges")
     ann_g   = dw.Group(id="ggarch-annotations")
+    hidden = set(view.select.hidden_nodes)
+    if hidden:
+        # A hidden container also hides edges to any of its descendants.
+        pending = list(layout.nodes)
+        while pending:
+            node = pending.pop()
+            if node.id in hidden:
+                hidden.update(child.id for child in node.children)
+            pending.extend(node.children)
     _render_nodes(nodes_g, layout.nodes, node_styles, ox, oy, view, dark, model,
                   salience=salience)
     for edge in routed.edges:
         _render_edge(edges_g, edge, edge_styles, ox, oy, salience=salience,
-                     hidden=set(getattr(view.select, "hidden_nodes", []) or []),
+                     hidden=hidden,
                      layout=layout)
 
     for i, ann in enumerate(view.annotations):
@@ -568,6 +577,11 @@ def _render_nodes(
     hidden = set(getattr(view.select, "hidden_nodes", []) or [])
     ctx = set(getattr(view.select, "context_nodes", []) or [])
     def _draw(g_, node):
+        if node.id in hidden:
+            # Keep the solved slot and every rendered detail at zero opacity.
+            quiet = dw.Group(opacity="0")
+            g_.append(quiet)
+            g_ = quiet
         # "context: a b" — the type override is view-relative, so it is
         # applied to the solved node the renderer sees, where every
         # downstream decision (style lookup, the record badge rule)
@@ -581,15 +595,6 @@ def _render_nodes(
             _draw(g, node)
     for node in nodes:
         if not node.children:
-            if node.id in hidden:
-                # "hidden: a b" (the progressive reveal): the node keeps
-                # its solved slot and prints at ZERO OPACITY — the same
-                # full diagram at every stage; the reveal is literally
-                # the opacity schedule.
-                quiet = dw.Group(opacity="0")
-                g.append(quiet)
-                _draw(quiet, node)
-                continue
             _draw(g, node)
 
 

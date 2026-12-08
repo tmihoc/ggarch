@@ -1,6 +1,8 @@
 """Renderer tests — SVG output validation."""
 import re
 import math
+from xml.etree import ElementTree as ET
+
 import pytest
 from ggarch import parse, validate
 from ggarch.solver import solve
@@ -62,6 +64,59 @@ class TestSVGStructure:
     def test_has_viewbox(self):
         svg = pipeline(SIMPLE)
         assert "viewBox" in svg or "width" in svg
+
+
+def test_hidden_container_reveals_subtree_and_edges_without_moving_them():
+    src = """\
+model "M" {
+  nodes {
+    controller [type: juju-software, label: "Controller"]
+    cloud [type: external, label: "Cloud"]
+    model [type: entity, label: "Model"] {
+      unit [type: node, label: "Unit"] {
+        agent [type: juju-software, label: "Agent"]
+      }
+    }
+  }
+  edges {
+    controller -> cloud [type: api, label: "provisions on"]
+    agent -> controller [type: stream, label: "connects to"]
+  }
+}
+diagram "D" from "M" {
+  select { nodes: controller cloud model edges: type api type stream STAGE }
+}
+"""
+    setup = ET.fromstring(pipeline(src.replace("STAGE", "hidden: model")))
+    deployment = ET.fromstring(pipeline(src.replace("STAGE", "")))
+    assert setup.attrib == deployment.attrib
+
+    def elements(root, *, ignore_hidden=False):
+        if ignore_hidden and root.get("opacity") == "0":
+            return
+        yield root
+        for child in root:
+            yield from elements(child, ignore_hidden=ignore_hidden)
+
+    def labels(root, *, ignore_hidden=False):
+        return {
+            "".join(element.itertext()).strip()
+            for element in elements(root, ignore_hidden=ignore_hidden)
+            if element.tag.endswith("}text")
+        }
+
+    def geometry(root):
+        return [
+            (element.tag, element.attrib)
+            for element in elements(root)
+            if element.tag.endswith(("}rect", "}text", "}path"))
+        ]
+
+    assert geometry(setup) == geometry(deployment)
+    assert labels(setup) == labels(deployment) == {
+        "Controller", "Cloud", "Model", "Unit", "Agent", "provisions on", "connects to",
+    }
+    assert labels(setup, ignore_hidden=True) == {"Controller", "Cloud", "provisions on"}
 
 
 class TestNodeRendering:
