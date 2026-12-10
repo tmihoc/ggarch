@@ -142,6 +142,53 @@ _JUJU_LIGHT_EDGES = _edges("#555555", "#888888", "#444444")
 _JUJU_DARK_EDGES = _edges("#AAAAAA", "#888888", _TEXT_DARK)
 
 # ---------------------------------------------------------------------------
+# elphbolt preset
+# ---------------------------------------------------------------------------
+# Colour gives exactly one meaning, ownership, same discipline as the Juju
+# preset: a red border for elphbolt's own executables (the phonon-loop red
+# from the project logo at github.com/nakib/elphbolt/blob/develop/logo/logo.png),
+# a grey border (one grey per mode) for everything outside it. No node has a
+# fill, so shapes read the same on light and dark pages.
+
+_ELPHBOLT_RED = "#FF0000"   # elphbolt-owned: the project logo's phonon-loop red
+
+
+def _elphbolt_nodes(grey: str, text: str, width: float = 1) -> dict[str, NodeStyle]:
+    owned = {"fill": "none", "stroke": _ELPHBOLT_RED, "font_color": text, "stroke_width": width}
+    outside = {"fill": "none", "stroke": grey, "font_color": text, "stroke_width": width}
+    return {
+        "default": NodeStyle(**outside),
+        "external": NodeStyle(**outside),
+        "person": NodeStyle(**outside, shape="person"),
+        "workload": NodeStyle(**outside),
+        "database": NodeStyle(**outside, badge="database"),
+        "record": NodeStyle(**outside, border_radius=2, badge="record"),
+        "elphbolt-executable": NodeStyle(**owned, border_radius=6),
+    }
+
+
+def _elphbolt_edges(stroke: str, mute: str, text: str) -> dict[str, EdgeStyle]:
+    return {
+        "default": EdgeStyle(stroke=mute, font_color=text),
+        "api":     EdgeStyle(stroke=stroke, font_color=text),
+        "stream":  EdgeStyle(stroke=stroke, stroke_dash="6,3", font_color=text),
+        "event":   EdgeStyle(stroke=mute, stroke_dash="6,3", arrowhead="open",
+                             font_color=text),
+        "control": EdgeStyle(stroke=stroke, font_color=text),
+        "ipc":     EdgeStyle(stroke=mute, stroke_dash="2,2", font_color=text),
+        "data":    EdgeStyle(stroke=_ELPHBOLT_RED, arrowhead="none", font_color=text),
+        "records": EdgeStyle(stroke=_ELPHBOLT_RED, arrowhead="none", font_color=text),
+        "generalization": EdgeStyle(stroke=stroke, arrowhead="hollow",
+                                    font_color=text),
+    }
+
+
+_ELPHBOLT_LIGHT_NODES = _elphbolt_nodes(_GREY_LIGHT, _TEXT_LIGHT)
+_ELPHBOLT_DARK_NODES = _elphbolt_nodes(_GREY_DARK, _TEXT_DARK, _DARK_WIDTH)
+_ELPHBOLT_LIGHT_EDGES = _elphbolt_edges("#555555", "#888888", "#444444")
+_ELPHBOLT_DARK_EDGES = _elphbolt_edges("#AAAAAA", "#888888", _TEXT_DARK)
+
+# ---------------------------------------------------------------------------
 # Preset registry
 # ---------------------------------------------------------------------------
 
@@ -152,8 +199,16 @@ JUJU_PRESET = ResolvedStyle(
     edge_dark=_JUJU_DARK_EDGES,
 )
 
+ELPHBOLT_PRESET = ResolvedStyle(
+    node_light=_ELPHBOLT_LIGHT_NODES,
+    node_dark=_ELPHBOLT_DARK_NODES,
+    edge_light=_ELPHBOLT_LIGHT_EDGES,
+    edge_dark=_ELPHBOLT_DARK_EDGES,
+)
+
 _PRESETS: dict[str, ResolvedStyle] = {
     "juju": JUJU_PRESET,
+    "elphbolt": ELPHBOLT_PRESET,
     "": JUJU_PRESET,   # default when no extends declared
 }
 
